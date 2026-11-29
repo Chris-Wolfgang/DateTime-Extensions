@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795355448291,
+  "lastUpdate": 1795932486759,
   "repoUrl": "https://github.com/Chris-Wolfgang/DateTime-Extensions",
   "entries": {
     "Mutation score": [
@@ -210,6 +210,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/3682b0624d3634173fd3d864be10f576861b8044"
         },
         "date": 1795355446335,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Extensions.DateTime.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "d258bc142a45b5498a9a9be4b191579f42e74bbc",
+          "message": "test(aot): run the unit suite as a Native AOT xUnit v3 binary (Tests.Aot) (#672)\n\nStep 2 of the Tests.Aot conversion plan (2026-11-20). New\ntests/Wolfgang.Extensions.DateTime.Tests.Aot: a net10.0 Exe on xunit.v3.aot\n4.0.3 that links every Tests.Unit source file except AotSmokeCoverageTests\n(it reads tests/AotSmoke/Program.cs from the source tree, and goes away with\nthat harness). PublishAot=true, so the canonical aot-smoke.yaml publishes and\nruns it; IsTestProject=false, so dotnet test stages skip it.\n\nRefs Chris-Wolfgang/IEquatable-Extensions#158\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-27T14:58:45Z",
+          "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/d258bc142a45b5498a9a9be4b191579f42e74bbc"
+        },
+        "date": 1795932485140,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
