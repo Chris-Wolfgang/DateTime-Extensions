@@ -23,7 +23,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
 
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
@@ -44,7 +44,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
 
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
@@ -64,7 +64,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
 
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
@@ -85,7 +85,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
 
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
@@ -103,7 +103,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
 
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
@@ -122,7 +122,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
 
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
@@ -147,7 +147,7 @@
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
 		<PackageReference Include="xunit.extensibility.core" Version="2.9.3" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="2.4.5" allowedVersions="(,2.5.0)">
+		<PackageReference Include="xunit.runner.visualstudio" Version="[2.4.5]">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -167,7 +167,7 @@
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
 		<PackageReference Include="xunit.extensibility.core" Version="2.9.3" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="2.4.5" allowedVersions="(,2.5.0)">
+		<PackageReference Include="xunit.runner.visualstudio" Version="[2.4.5]">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -222,7 +222,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
 
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
@@ -241,7 +241,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
 
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
@@ -260,7 +260,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
 
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
@@ -279,7 +279,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
 
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.assert" Version="2.9.3" />
