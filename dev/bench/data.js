@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795287661388,
+  "lastUpdate": 1796663912595,
   "repoUrl": "https://github.com/Chris-Wolfgang/DateTime-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -2796,6 +2796,126 @@ window.BENCHMARK_DATA = {
             "value": 28.689905484517414,
             "unit": "ns",
             "range": "± 0.015810059200002884"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e6b275fca7a9a84638603fa4bfae2bb6955701b0",
+          "message": "release: v1.4.1 (#690)\n\nPATCH bump from v1.4.0. The four src commits since v1.4.0 add no public API\n(PublicAPI.Unshipped.txt is empty): a net11.0 build of the existing surface,\nNuGet package tags, an XML-doc remark cleanup, and the post-release\nPackageValidationBaselineVersion bump. Assembled CHANGELOG from 3 fragments.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T12:08:34-05:00",
+          "tree_id": "d6ee28aaa70935a9ecd3cbd3b83587cfa9d172ab",
+          "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/e6b275fca7a9a84638603fa4bfae2bb6955701b0"
+        },
+        "date": 1796663910591,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.TruncateMilliseconds",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.TruncateSeconds",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfMonth",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfMonth",
+            "value": 28.314234564701717,
+            "unit": "ns",
+            "range": "± 0.16644103778055835"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfYear",
+            "value": 0.001366722087065379,
+            "unit": "ns",
+            "range": "± 0.002367232094623811"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfYear",
+            "value": 0.0005562913914521536,
+            "unit": "ns",
+            "range": "± 0.0005856346480259819"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_Sunday",
+            "value": 0.0001599825918674469,
+            "unit": "ns",
+            "range": "± 0.0002770979774409735"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_Sunday",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_Sunday_from_Saturday",
+            "value": 0.0002394306162993113,
+            "unit": "ns",
+            "range": "± 0.0003709213793761432"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_Sunday_from_Saturday",
+            "value": 0.000573866069316864,
+            "unit": "ns",
+            "range": "± 0.0007348956056989209"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_CurrentCulture",
+            "value": 4.7303468460838,
+            "unit": "ns",
+            "range": "± 0.06278376393196196"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_CurrentCulture",
+            "value": 6.108317693074544,
+            "unit": "ns",
+            "range": "± 0.0062268711926292694"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfQuarter",
+            "value": 0.0013531384368737538,
+            "unit": "ns",
+            "range": "± 0.002343704522339674"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfQuarter",
+            "value": 30.112227737903595,
+            "unit": "ns",
+            "range": "± 0.01274517562635162"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfHalf",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfHalf",
+            "value": 29.051386574904125,
+            "unit": "ns",
+            "range": "± 0.07428739335765006"
           }
         ]
       }
