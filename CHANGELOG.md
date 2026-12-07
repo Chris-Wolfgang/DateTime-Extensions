@@ -10,6 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Unreleased changes are kept as fragments in `changelog/unreleased/` and assembled into a version
 section here by `scripts/changelog.ps1 assemble` at release time.
 
+## [1.4.1] - 2026-12-07
+
+### Added
+
+- The package now ships a `net11.0` build (.NET 11, GA 2026-11-10), and the unit tests run on .NET 11. (#642)
+
+### Documentation
+
+- The `EndOfWeek(DateTime, DayOfWeek)` IntelliSense remarks no longer cite internal issue numbers. (#601)
+- The NuGet package tags now include the quarter and half-year boundary methods (`FirstOfQuarter`, `EndOfQuarter`, `FirstOfHalf`, `EndOfHalf`). (#603)
+
 ## [1.4.0] - 2026-09-30
 
 > **Behaviour change - read before upgrading.** Two methods now return different results for
@@ -197,7 +208,8 @@ section here by `scripts/changelog.ps1 assemble` at release time.
 - Multi-framework targeting: `net462`, `netstandard2.0`,
   `netcoreapp3.1`, `net8.0`, `net10.0`.
 
-[Unreleased]: https://github.com/Chris-Wolfgang/DateTime-Extensions/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/DateTime-Extensions/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/Chris-Wolfgang/DateTime-Extensions/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/Chris-Wolfgang/DateTime-Extensions/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/Chris-Wolfgang/DateTime-Extensions/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/Chris-Wolfgang/DateTime-Extensions/compare/v1.3.0...v1.3.1
