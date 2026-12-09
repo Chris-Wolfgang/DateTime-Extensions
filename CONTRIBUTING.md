@@ -161,7 +161,7 @@ var now = DateTimeOffset.UtcNow;
 ## Build and Test Instructions
 
 ### Prerequisites
-- .NET 11.0 SDK or later (`global.json` pins 11.0.100 with `rollForward: latestFeature`; the package targets net11.0)
+- .NET 11.0 SDK or later to build this repository (`global.json` pins 11.0.100 with `rollForward: latestFeature`). That is a build-tool requirement only: the package targets net462, netstandard2.0, net8.0, net10.0 and net11.0, and your own project can target any of them
 - PowerShell Core (optional, for formatting scripts)
 
 ### Build the Project
