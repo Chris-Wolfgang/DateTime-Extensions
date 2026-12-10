@@ -4,7 +4,7 @@ This guide will help you quickly get up and running with Wolfgang.Extensions.Dat
 
 ## Prerequisites
 
-- .NET 10.0 SDK (for development; the library targets .NET Framework 4.6.2, .NET Standard 2.0, .NET 8.0 and .NET 10.0)
+- .NET 11.0 SDK to build this repository (`global.json` pins 11.0.100). That is a build-tool requirement only: the library ships for .NET Framework 4.6.2, .NET Standard 2.0, .NET 8.0, .NET 10.0 and .NET 11.0, and your own project can target any of them
 
 ## Installation
 
