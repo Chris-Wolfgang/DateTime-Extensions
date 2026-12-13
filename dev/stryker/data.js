@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796537350222,
+  "lastUpdate": 1797142172815,
   "repoUrl": "https://github.com/Chris-Wolfgang/DateTime-Extensions",
   "entries": {
     "Mutation score": [
@@ -264,6 +264,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/ff4a4a003e540b50c24384145840c3fdb7230f7a"
         },
         "date": 1796537348529,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Extensions.DateTime.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "6fad7887ce466ed52b5becb4cfe2402b440692d4",
+          "message": "docs: say the .NET 11 SDK is a build requirement, not a consumer TFM limit (#694)\n\n* docs: say the .NET 11 SDK is a build requirement, not a consumer TFM limit\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs: say the .NET SDK requirement is for building, not a consumer TFM limit\n\nREADME and getting-started named the .NET 10.0 SDK as required and omitted net11.0; global.json pins 11.0.100.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T16:46:27Z",
+          "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/6fad7887ce466ed52b5becb4cfe2402b440692d4"
+        },
+        "date": 1797142170320,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
