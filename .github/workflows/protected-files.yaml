@@ -47,7 +47,20 @@ jobs:
           # Every file the PR adds, modifies, renames, copies or deletes — the API's view of
           # the PR diff against its merge base, so a PR that is merely behind main is not
           # blamed for files main changed since it branched.
-          mapfile -t all_changed < <(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          # Listed into a file, not through `< <(...)`: a failure inside a process substitution
+          # does not stop the script even under `set -e`, so a failed or partial API call would
+          # leave the list empty or short and the guard would pass. Fail closed instead.
+          files_list="$(mktemp)"
+          if ! gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > "$files_list"; then
+            echo "::error::Could not list the PR's changed files from the GitHub API - re-run this job."
+            exit 1
+          fi
+          mapfile -t all_changed < "$files_list"
+          if [ ${#all_changed[@]} -eq 0 ]; then
+            # Every pull request changes at least one file, so an empty list means the listing failed.
+            echo "::error::The GitHub API returned no changed files for this PR - re-run this job."
+            exit 1
+          fi
           protected=(); other=()
           for file in "${all_changed[@]}"; do
             case "$file" in
