@@ -98,10 +98,12 @@ with the reference-assemblies package for `net4*`, that removed every cross-OS d
 `.dll` and `.pdb` files: the Linux and Windows builds of one commit now match byte-for-byte, and the
 workflow fails if they stop doing so.
 
-**The SDK version is not pinned.** There is no `global.json`, so each runner installs whatever
-`10.0.x` resolves to when it runs. Within a single workflow run the three legs agree, which is what
-makes the comparison meaningful; across *months* they will not. The compare job detects this and
-says so explicitly instead of reporting forty mismatched hashes. See [Known limits](#known-limits).
+**The SDK feature band is pinned, the patch is not.** `global.json` pins SDK `11.0.100` with
+`rollForward: latestFeature`, so a runner uses the newest installed `11.0.x` SDK at or above that
+version. Within a single workflow run the three legs agree, which is what makes the comparison
+meaningful; across *months* the SDK a runner picks can move on. The compare job detects a toolchain
+difference and says so explicitly instead of reporting forty mismatched hashes. See
+[Known limits](#known-limits).
 
 ## Verify a published release yourself
 
@@ -242,7 +244,7 @@ install in step 1.
 
 With a matching SDK, every entry matches and the script exits 0.
 
-With a *different* SDK you will see the four `lib/**/*.dll` entries differ and nothing else of
+With a *different* SDK you will see the `lib/**/*.dll` entries differ and nothing else of
 substance. That is worth knowing in detail, because it is the difference between "a different
 compiler built this" and "different source built this". Repacking `v1.3.2` with SDK 10.0.400 against
 the published package:
@@ -283,10 +285,10 @@ Treat a mismatch you cannot explain as a **security report** and follow
 
 ## Known limits
 
-1. **No `global.json`.** The claim holds *within* a workflow run, not across time. Each release's
-   manifest records the SDK that built it, so an older tag can still be reproduced by installing
-   that SDK — but nothing in the repository pins it. Pinning it would make that automatic; it
-   affects every workflow here, so it is a separate change.
+1. **`global.json` pins the SDK version but lets it roll forward.** It names `11.0.100` with
+   `rollForward: latestFeature`, so the exact SDK a build uses depends on what is installed. The
+   claim therefore holds *within* a workflow run, not across time. Each release's manifest records
+   the exact SDK that built it, so an older tag can still be reproduced by installing that SDK.
 2. **Cross-OS byte-identity covers assemblies and symbols only.** Package files never match
    (zip timestamps), and across operating systems the package's metadata entries differ in their
    newlines. Releases up to and including `v1.4.0` predate the cross-OS fixes and reproduce on
