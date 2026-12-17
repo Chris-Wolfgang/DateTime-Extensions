@@ -83,8 +83,9 @@ Where a workflow needs a write scope, it is on a separate job that does not exec
 - `stryker.yaml`: the `stryker` job that compiles and mutates the code is read-only; `publish`
   (`contents: write`, `issues: write`) runs only for non-PR events and reads the run's artifact.
 - `release.yaml`: `publish-nuget` (`id-token: write`, `attestations: write`), `trigger-docs` and
-  `update-release-artifacts` (`contents: write`) run on `release: published` from a tagged commit
-  on `main`, never on PR code.
+  `update-release-artifacts` (`contents: write`) run on a `v*` tag push from a tagged commit on
+  `main`, never on PR code. A `release` event (a release published from the UI) fails the first
+  step of `validate-release` before any of them run.
 
 The default for every workflow file is `permissions: contents: read`.
 
