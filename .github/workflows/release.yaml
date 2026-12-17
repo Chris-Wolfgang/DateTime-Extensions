@@ -122,6 +122,32 @@ jobs:
           # pass unless every one of them has a row in the report (mirrors pr.yaml).
           $ranAssembliesFile = Join-Path $env:RUNNER_TEMP 'release-ran-test-assemblies.txt'
           Remove-Item $ranAssembliesFile -ErrorAction SilentlyContinue
+          # Every assembly name a test project that ran evaluates to; the coverage step
+          # reads it to tell test modules from src modules.
+          $testNamesFile = Join-Path $env:RUNNER_TEMP 'release-test-assembly-names.txt'
+          Remove-Item $testNamesFile -ErrorAction SilentlyContinue
+
+          # The assembly name MSBuild evaluates for one TFM ('' = the project's default). A raw
+          # <AssemblyName> match on the project file misses a name set in Directory.Build.props,
+          # an import or a TFM condition, and the coverage gate would then look for the wrong
+          # module. The probe's stderr is kept and shown: a probe that cannot answer fails the
+          # job, it never falls back to a guess (see the IsTestProject note below).
+          function Get-EvaluatedAssemblyName {
+            param([string]$Project, [string]$Framework)
+            [string[]]$probe = if ([string]::IsNullOrWhiteSpace($Framework)) { @() } else { @("-p:TargetFramework=$Framework") }
+            $value = dotnet msbuild $Project -nologo -p:Configuration=Release @probe -getProperty:AssemblyName 2>&1
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "❌ MSBuild evaluation of AssemblyName failed for $Project [$Framework]: $value"
+              exit 1
+            }
+            $last = @($value | Where-Object { "$_".Trim() }) | Select-Object -Last 1
+            $name = ("$last" -replace '^AssemblyName[=:]\s*', '').Trim()
+            if (-not $name) {
+              Write-Error "❌ MSBuild evaluated an empty AssemblyName for $Project [$Framework]"
+              exit 1
+            }
+            return $name
+          }
 
           function Invoke-TestRun {
             param([string]$Project, [string[]]$Arguments, [string]$Label)
@@ -270,7 +296,7 @@ jobs:
               $isTestProject = $false
               $probeAnswered = $false
               foreach ($fw in $frameworks) {
-                $probe = if ([string]::IsNullOrWhiteSpace($fw)) { @() } else { @("-p:TargetFramework=$fw") }
+                [string[]]$probe = if ([string]::IsNullOrWhiteSpace($fw)) { @() } else { @("-p:TargetFramework=$fw") }
                 $value = dotnet msbuild $testProj.FullName -nologo -p:Configuration=Release @probe -getProperty:IsTestProject 2>&1
                 if ($LASTEXITCODE -eq 0) {
                   $probeAnswered = $true
@@ -285,10 +311,18 @@ jobs:
               }
             }
 
+            # Skipped ONLY on an explicit opt-out, <IsTestProject>false</IsTestProject> in the
+            # project file. A project under tests/ that is neither declared nor evaluated as a
+            # test project fails the job: a suite that lost its Microsoft.NET.Test.Sdk
+            # reference must not drop out of release validation silently (mirrors pr.yaml).
             if (-not $isTestProject) {
-              Write-Host "⊘ Skipping $($testProj.Name): not a test project (IsTestProject != true)" -ForegroundColor Yellow
-              Write-Host ""
-              continue
+              if ($declared -ieq 'false') {
+                Write-Host "⊘ Skipping $($testProj.Name): opted out (<IsTestProject>false</IsTestProject>)" -ForegroundColor Yellow
+                Write-Host ""
+                continue
+              }
+              Write-Error "❌ $($testProj.Name) is under tests/ but is not a test project (IsTestProject is not true) and does not opt out. Reference Microsoft.NET.Test.Sdk, or set <IsTestProject>false</IsTestProject> if it is not meant to run tests."
+              exit 1
             }
 
             Write-Host "Detected frameworks: $($frameworks -join ', ')" -ForegroundColor Cyan
@@ -306,22 +340,25 @@ jobs:
               # the test-assembly rows never exist and the 100 % test gate gates nothing.
               $coverage = @('--collect:XPlat Code Coverage', '--settings', 'coverlet.runsettings')
 
+              # Evaluated per TFM: the name can differ per TFM.
+              $asm = Get-EvaluatedAssemblyName $testProj.FullName $fw
+              Add-Content -Path $testNamesFile -Value $asm
+
               if ([string]::IsNullOrWhiteSpace($fw)) {
                 Write-Host "Testing project $($testProj.Name) without explicit --framework (using SDK/MSBuild defaults)" -ForegroundColor Yellow
                 Invoke-TestRun $testProj.FullName ($common + $coverage) "(no explicit TargetFramework) in $($testProj.Name)"
+                Add-Content -Path $ranAssembliesFile -Value $asm
                 continue
               }
 
               Write-Host "Testing framework: $fw" -ForegroundColor Yellow
               $arguments = $common + @('--framework', $fw)
-              if ($fw -match '^net([5-9]|[1-9][0-9]+)\.') { $arguments += $coverage }
+              $collects = $fw -match '^net([5-9]|[1-9][0-9]+)\.'
+              if ($collects) { $arguments += $coverage }
               Invoke-TestRun $testProj.FullName $arguments "for $fw in $($testProj.Name)"
+              # Only a TFM that collected coverage can be expected to have a coverage row.
+              if ($collects) { Add-Content -Path $ranAssembliesFile -Value $asm }
             }
-
-            # Reached only for a project that ran; record it for the coverage-row check.
-            $asmMatch = [regex]::Match((Get-Content $testProj.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
-            $asm = if ($asmMatch.Success) { $asmMatch.Groups[1].Value.Trim() } else { $testProj.BaseName }
-            Add-Content -Path $ranAssembliesFile -Value $asm
             Write-Host ""
           }
 
@@ -387,12 +424,13 @@ jobs:
           # Assembly names produced by projects under tests/ — mirrors pr.yaml.
           # Identify test assemblies by LOCATION, never by name: shipped product
           # packages such as Wolfgang.Etl.TestKit contain "Test" and live in src/.
-          $testAssemblies = @()
-          if (Test-Path "tests") {
-            Get-ChildItem -Path "tests" -Recurse -File -Include *.csproj,*.vbproj,*.fsproj | ForEach-Object {
-              $m = [regex]::Match((Get-Content $_.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
-              $testAssemblies += $(if ($m.Success) { $m.Groups[1].Value.Trim() } else { $_.BaseName })
-            }
+          # The names come from the test step, which evaluated each test project's
+          # AssemblyName per TFM through MSBuild (a raw match misses inherited names).
+          $testNamesFile = Join-Path $env:RUNNER_TEMP 'release-test-assembly-names.txt'
+          $testAssemblies = @(Get-Content $testNamesFile -ErrorAction SilentlyContinue | Where-Object { $_ } | Sort-Object -Unique)
+          if ($testAssemblies.Count -eq 0) {
+            Write-Error "❌ $testNamesFile is missing or empty: the test step recorded no test assembly names, so this gate cannot tell test modules from src modules."
+            exit 1
           }
 
           foreach ($line in $summaryContent) {
