@@ -383,8 +383,18 @@ if (-not $SkipSecurity) {
         # it can be - by rule id, by glob, or inline on the line - never by lowering the bar.
         # These exclusions MUST stay in step with pr.yaml, or a local run disagrees with CI,
         # which is the one thing this script exists to prevent.
-        $findings = @($results -split "`n" | Where-Object { $_ -match '^.+:\d+:\d+:\d+:\d+ \[[A-Za-z]+\] DS\d+' })
-        if ($findings.Count -gt 0) {
+        $findingPattern = '^.+:\d+:\d+:\d+:\d+ \[[A-Za-z]+\] DS\d+'
+        $lines = @($results -split "`n" | ForEach-Object { $_.TrimEnd("`r") })
+        $findings = @($lines | Where-Object { $_ -match $findingPattern })
+        # Same rule as pr.yaml: the file holds finding lines and the "For guidance..." trailer
+        # or nothing; any other line means the output format changed and findings may be uncounted.
+        $unrecognised = @($lines | Where-Object { $_.Trim() -and $_ -notmatch $findingPattern -and $_ -notmatch '^For guidance on reported issues' })
+        if ($unrecognised.Count -gt 0) {
+            Write-Host $results
+            Write-Fail "devskim-results.txt has $($unrecognised.Count) line(s) this gate does not recognise - the DevSkim output format may have changed"
+            $failed += "DevSkim"
+        }
+        elseif ($findings.Count -gt 0) {
             Write-Host $results
             Write-Fail "DevSkim reported $($findings.Count) finding(s) - every finding fails this gate"
             $failed += "DevSkim"
@@ -395,7 +405,9 @@ if (-not $SkipSecurity) {
         Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
     }
     else {
-        Write-Pass "No security issues found"
+        # DevSkim writes the file even when it finds nothing (0 bytes); no file means no results.
+        Write-Fail "devskim-results.txt was not written - the scan produced no results to check"
+        $failed += "DevSkim"
     }
 }
 

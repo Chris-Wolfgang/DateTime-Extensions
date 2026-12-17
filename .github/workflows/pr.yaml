@@ -2681,6 +2681,16 @@ jobs:
             # data file trips one rule, or inline on the single line when neither fits - always
             # with a reason, and never by lowering the bar.
             findings=$(grep -cE '^.+:[0-9]+:[0-9]+:[0-9]+:[0-9]+ \[[A-Za-z]+\] DS[0-9]+' devskim-results.txt || true)
+            # DevSkim exits 0 with findings, so this count is the whole gate. The file holds
+            # finding lines plus a fixed "For guidance..." trailer, or nothing at all; any other
+            # line means the output format changed and the count above may be missing findings.
+            unrecognised=$(grep -vE '^[[:space:]]*$|^.+:[0-9]+:[0-9]+:[0-9]+:[0-9]+ \[[A-Za-z]+\] DS[0-9]+|^For guidance on reported issues' devskim-results.txt || true)
+            if [ -n "$unrecognised" ]; then
+              echo "Unrecognised lines:"
+              printf '%s\n' "$unrecognised"
+              echo "::error::devskim-results.txt has lines this gate does not recognise - the DevSkim output format may have changed, so findings could be uncounted. Update the gate's patterns."
+              exit 1
+            fi
             if [ "$findings" -gt 0 ]; then
               echo "By severity:"
               grep -oE '\[[A-Za-z]+\]' devskim-results.txt | sort | uniq -c
@@ -2690,7 +2700,10 @@ jobs:
               echo "✅ No DevSkim findings"
             fi
           else
-            echo "✅ No security issues found"
+            # DevSkim writes the file even when there is nothing to report (0 bytes), so a
+            # missing file means the scan did not produce results - not that it found nothing.
+            echo "::error::devskim-results.txt was not written - the scan produced no results to check."
+            exit 1
           fi
 
       - name: Upload security scan results
