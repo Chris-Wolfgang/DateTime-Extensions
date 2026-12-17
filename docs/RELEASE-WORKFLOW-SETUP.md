@@ -13,12 +13,14 @@ written for this repository; the same shape applies to every repository created 
   Framework 4.6.2–4.8.1 slices run too) with the same coverage gate as `pr.yaml`
   (`CODECOV_MINIMUM` for production assemblies, 100 % for test assemblies);
 - packs the NuGet package, smoke-installs it into a fresh console project, generates the third-party
-  notices, a CycloneDX SBOM and the reproducible-build manifest;
+  notices, a CycloneDX SBOM, the reproducible-build manifest, `SHA256SUMS.txt` (the hash of every
+  `.dll` and `.pdb` it built) and `BUILD-MANIFEST.txt` (the SDK and runner it built with);
 - verifies that the DocFX site builds before anything is published;
 - publishes to NuGet.org through **OIDC trusted publishing** — there is no stored API key — and
   records a SLSA build-provenance attestation for the package;
-- deploys the versioned documentation to GitHub Pages and attaches the packages, provenance bundle
-  and coverage report to the GitHub Release.
+- deploys the versioned documentation to GitHub Pages and attaches the packages, SBOM,
+  `SHA256SUMS.txt`, `BUILD-MANIFEST.txt`, reproducible-build manifest, provenance bundle and
+  coverage report to the GitHub Release.
 
 Releases are serialised (`concurrency: release-<tag>`, never cancelled), so a re-published Release
 cannot run two publish pipelines against NuGet and gh-pages at once.
@@ -95,9 +97,10 @@ validate-release (windows)        tag == <Version>; restore; build Release; ever
         │                          project × every TFM; coverage gate (src ≥ CODECOV_MINIMUM,
         │                          tests = 100 %); upload coverage report
         ▼
-pack-and-validate (windows)       build; third-party notices; dotnet pack; smoke-install the
-        │                          .nupkg into a net8.0 console app; CycloneDX SBOM;
-        │                          reproducible-build manifest; upload packages
+pack-and-validate (windows)       build; third-party notices; dotnet pack; SHA256SUMS.txt and
+        │                          BUILD-MANIFEST.txt; smoke-install the .nupkg into a net8.0
+        │                          console app; CycloneDX SBOM; reproducible-build manifest;
+        │                          upload packages
         ▼
 verify-docs-build (windows)       docfx metadata + build, no deploy - a docs failure blocks
         │                          publishing instead of landing after the package is live
@@ -107,8 +110,11 @@ publish-nuget (windows)           attest build provenance; NuGet/login (OIDC); d
         ├──────────────► trigger-docs        docfx.yaml: build and deploy versions/<tag> + latest
         │                                     to gh-pages (only after a successful publish)
         └──────────────► update-release-artifacts (ubuntu)
-                                              attach .nupkg/.snupkg, the provenance bundle and
-                                              the zipped coverage report to the Release
+                                              attach .nupkg/.snupkg, *.bom.json (SBOM),
+                                              SHA256SUMS.txt, BUILD-MANIFEST.txt,
+                                              reproducible-build-manifest.json, the
+                                              provenance bundle and the zipped coverage
+                                              report to the Release
 ```
 
 Every job except `trigger-docs` (a reusable-workflow call) carries a `timeout-minutes`.
