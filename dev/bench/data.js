@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796700510433,
+  "lastUpdate": 1797534884714,
   "repoUrl": "https://github.com/Chris-Wolfgang/DateTime-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -3036,6 +3036,126 @@ window.BENCHMARK_DATA = {
             "value": 29.157857835292816,
             "unit": "ns",
             "range": "± 0.20771925421361342"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1c371e79f1a6c4080c5674530c3c8bac32e520f9",
+          "message": "chore(build-pr): stop after a failed tool restore instead of reporting it twice (#744)\n\nWhen dotnet tool restore failed, Step 3 still ran dotnet reportgenerator,\nthen reported the missing Summary.txt as a second Coverage failure; Step 4\nretried the restore (only success was cached) and printed \"exit code \" with\nnothing after it; and a failed dotnet test run left its temp log behind.\n\n- Restore-LocalTools now remembers a failure as well as a success.\n- Step 3 skips ReportGenerator and the Summary.txt check when the restore\n  failed, so Coverage is recorded once with the restore error as the cause.\n- Step 4 says \"DevSkim did not run: dotnet tool restore failed\" in that case.\n- The test log is read and deleted before the exit-code check.\n\nChecked with a manifest naming a tool that does not exist: build-pr.ps1\n-SkipTests prints the restore error once and \"DevSkim did not run: dotnet\ntool restore failed\"; the Step 3 block run alone (pulled out through the\nAST, stub coverage file) records failed = [Coverage] and never calls\nReportGenerator.\n\nCloses #726\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-17T14:06:15-05:00",
+          "tree_id": "429738375c4f2f32ca751e9f5cd2456c86c25dd7",
+          "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/1c371e79f1a6c4080c5674530c3c8bac32e520f9"
+        },
+        "date": 1797534882001,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.TruncateMilliseconds",
+            "value": 0.009633890663584074,
+            "unit": "ns",
+            "range": "± 0.016686388103891062"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.TruncateSeconds",
+            "value": 0.026707949116826057,
+            "unit": "ns",
+            "range": "± 0.044954058542107565"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfMonth",
+            "value": 0.004509109382828076,
+            "unit": "ns",
+            "range": "± 0.0053103914473151695"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfMonth",
+            "value": 19.245913455883663,
+            "unit": "ns",
+            "range": "± 0.5021256797945053"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfYear",
+            "value": 0.022425442934036255,
+            "unit": "ns",
+            "range": "± 0.024534306773855895"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfYear",
+            "value": 0.00018460924426714578,
+            "unit": "ns",
+            "range": "± 0.00031975259061759"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_Sunday",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_Sunday",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_Sunday_from_Saturday",
+            "value": 0.0196388637026151,
+            "unit": "ns",
+            "range": "± 0.0340155097358496"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_Sunday_from_Saturday",
+            "value": 0.0012302529066801071,
+            "unit": "ns",
+            "range": "± 0.002130860540529238"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_CurrentCulture",
+            "value": 2.5987384617328644,
+            "unit": "ns",
+            "range": "± 0.023181440990229025"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_CurrentCulture",
+            "value": 3.6613130420446396,
+            "unit": "ns",
+            "range": "± 0.13198276700835623"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfQuarter",
+            "value": 0.020261359090606373,
+            "unit": "ns",
+            "range": "± 0.02428765095501834"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfQuarter",
+            "value": 21.41939501961072,
+            "unit": "ns",
+            "range": "± 0.1818999969215444"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfHalf",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfHalf",
+            "value": 19.694987058639526,
+            "unit": "ns",
+            "range": "± 0.8154595374836581"
           }
         ]
       }
