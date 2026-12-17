@@ -69,12 +69,14 @@ function Write-Fail($message) {
 
 # Restores the tools pinned in .config/dotnet-tools.json once per run. Local tools
 # resolve through the repo's manifest, so nothing needs ~/.dotnet/tools on PATH.
-$script:localToolsRestored = $false
+# A failure is remembered too, so a later step does not retry it and report it a second time.
+$script:localToolsRestored = $null
 function Restore-LocalTools {
-    if ($script:localToolsRestored) { return $true }
+    if ($null -ne $script:localToolsRestored) { return $script:localToolsRestored }
     dotnet tool restore | Out-Host
     if ($LASTEXITCODE -ne 0) {
         Write-Fail "dotnet tool restore failed (see .config/dotnet-tools.json)"
+        $script:localToolsRestored = $false
         return $false
     }
     $script:localToolsRestored = $true
@@ -214,14 +216,15 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                 # when the runner finds NO tests, so check the summary too.
                 $testLog = [System.IO.Path]::GetTempFileName()
                 dotnet test @testArgs 2>&1 | Tee-Object -FilePath $testLog
+                $testExit = $LASTEXITCODE
+                $testOutput = Get-Content $testLog -Raw
+                Remove-Item $testLog -Force -ErrorAction SilentlyContinue
 
-                if ($LASTEXITCODE -ne 0) {
+                if ($testExit -ne 0) {
                     Write-Fail "  Tests failed for $fw"
                     $failed += "Tests ($fw)"
                     break
                 }
-                $testOutput = Get-Content $testLog -Raw
-                Remove-Item $testLog -Force -ErrorAction SilentlyContinue
                 # verbosity=normal prints "Total tests: N"; minimal (pr.yaml) prints "Total: N" — accept both.
                 if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total(?: tests)?:\s*[1-9][0-9]*') {
                     Write-Fail "  Zero tests ran for $fw — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?)"
@@ -258,16 +261,21 @@ if (-not $SkipTests -and -not $SkipCoverage -and $failed.Count -eq 0) {
         # ReportGenerator is pinned in .config/dotnet-tools.json, exactly as pr.yaml
         # uses it. Run it as a local tool: no global install, no PATH dependency, so
         # it works from any shell or account that has `dotnet` on PATH.
-        if (-not (Restore-LocalTools)) {
+        $toolsRestored = Restore-LocalTools
+        if (-not $toolsRestored) {
             $failed += "Coverage"
         }
+        else {
+            dotnet reportgenerator `
+                -reports:"TestResults/**/coverage.cobertura.xml" `
+                -targetdir:"CoverageReport" `
+                -reporttypes:"Html;TextSummary;MarkdownSummaryGithub;CsvSummary"
+        }
 
-        dotnet reportgenerator `
-            -reports:"TestResults/**/coverage.cobertura.xml" `
-            -targetdir:"CoverageReport" `
-            -reporttypes:"Html;TextSummary;MarkdownSummaryGithub;CsvSummary"
-
-        if (Test-Path "CoverageReport/Summary.txt") {
+        if (-not $toolsRestored) {
+            # ReportGenerator could not run; Restore-LocalTools has already reported why.
+        }
+        elseif (Test-Path "CoverageReport/Summary.txt") {
             Write-Host ""
             Get-Content "CoverageReport/Summary.txt"
             Write-Host ""
@@ -344,6 +352,7 @@ if (-not $SkipSecurity) {
     # PATH: analyze never ran, no results file was written, and the step reported
     # "No security issues found". Any failure to run is now a failure.
     $devskimRan = $false
+    $devskimExit = $null
     if (Restore-LocalTools) {
         dotnet devskim analyze `
             --source-code . `
@@ -358,7 +367,12 @@ if (-not $SkipSecurity) {
 
     if (-not $devskimRan) {
         if (Test-Path "devskim-results.txt") { Get-Content "devskim-results.txt" -Raw | Write-Host }
-        Write-Fail "DevSkim did not complete successfully (exit code $devskimExit)"
+        if ($null -eq $devskimExit) {
+            Write-Fail "DevSkim did not run: dotnet tool restore failed"
+        }
+        else {
+            Write-Fail "DevSkim did not complete successfully (exit code $devskimExit)"
+        }
         $failed += "DevSkim"
         Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
     }
