@@ -396,6 +396,24 @@ if (-not $SkipSecurity) {
         Write-Host "gitleaks not found — installing..."
         # Keep in step with GITLEAKS_VERSION in .github/workflows/pr.yaml.
         $version = "8.30.1"
+        # SHA-256 of each release archive, from gitleaks_8.30.1_checksums.txt. Release assets
+        # are mutable, so the archive is checked before anything in it runs (pr.yaml pins the
+        # linux_x64 one the same way). These are published digests, not credentials.
+        $sha256 = @{
+            "gitleaks_8.30.1_windows_x64.zip"    = "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e"  # DevSkim: ignore DS173237
+            "gitleaks_8.30.1_linux_x64.tar.gz"   = "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"  # DevSkim: ignore DS173237
+            "gitleaks_8.30.1_linux_arm64.tar.gz" = "e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080"  # DevSkim: ignore DS173237
+            "gitleaks_8.30.1_darwin_x64.tar.gz"  = "dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709"  # DevSkim: ignore DS173237
+            "gitleaks_8.30.1_darwin_arm64.tar.gz" = "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5"  # DevSkim: ignore DS173237
+        }
+        # Throws unless the downloaded archive matches its pinned digest; the file is deleted first.
+        function Assert-GitleaksArchive([string]$Path, [string]$Name) {
+            $actual = (Get-FileHash -Path $Path -Algorithm SHA256).Hash
+            if ($actual -ne $sha256[$Name]) {
+                Remove-Item $Path -ErrorAction SilentlyContinue
+                throw "gitleaks archive $Name failed its SHA-256 check (got $actual) - not installing it."
+            }
+        }
         if ($IsWindows -or $env:OS -match 'Windows') {
             $archive = "gitleaks_${version}_windows_x64.zip"
             $url = "https://github.com/gitleaks/gitleaks/releases/download/v${version}/$archive"
@@ -406,6 +424,7 @@ if (-not $SkipSecurity) {
             # default parser uses the IE engine and throws on stock/minimal
             # Windows installs. PowerShell 7+ accepts it as a no-op.
             Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+            Assert-GitleaksArchive $zip $archive
             Expand-Archive -Path $zip -DestinationPath $dest -Force
             Remove-Item $zip -ErrorAction SilentlyContinue
             $env:PATH = "$dest;$env:PATH"
@@ -432,11 +451,14 @@ if (-not $SkipSecurity) {
             # is on PATH by default on most Linux distros and macOS; if not, prepend it.
             $localBin = Join-Path $HOME ".local/bin"
             New-Item -ItemType Directory -Force -Path $localBin | Out-Null
-            # Use 'tar -f -' so extraction reads the gitleaks archive from
-            # stdin. GNU tar without '-f' defaults to /dev/tape (or another
-            # default depending on the TAPE env var), which can hang silently
-            # in CI / fresh shells.
-            curl -sSfL $url | tar -xz -f - -C $localBin gitleaks
+            # Download to a file (not curl | tar) so the archive can be hash-checked before
+            # extraction. '-f <file>' also keeps GNU tar off its /dev/tape default.
+            $tarball = Join-Path ([IO.Path]::GetTempPath()) $archive
+            curl -sSfL -o $tarball $url
+            if ($LASTEXITCODE -ne 0) { throw "Downloading $url failed (curl exit $LASTEXITCODE)." }
+            Assert-GitleaksArchive $tarball $archive
+            tar -xz -f $tarball -C $localBin gitleaks
+            Remove-Item $tarball -ErrorAction SilentlyContinue
             if (-not ($env:PATH -split [IO.Path]::PathSeparator | Where-Object { $_ -eq $localBin })) {
                 $env:PATH = "$localBin$([IO.Path]::PathSeparator)$env:PATH"
             }
