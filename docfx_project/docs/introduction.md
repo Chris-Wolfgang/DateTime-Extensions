@@ -22,6 +22,6 @@ Wolfgang.Extensions.DateTime is a .NET library providing extension methods for t
 If you need help with Wolfgang.Extensions.DateTime, please:
 
 - Check the [Getting Started](getting-started.md) guide
-- Review the [API Reference](https://chris-wolfgang.github.io/DateTime-Extensions/versions/latest/api/Wolfgang.Extensions.DateTime.html)
+- Review the [API Reference](xref:Wolfgang.Extensions.DateTime)
 - Visit the [GitHub repository](https://github.com/Chris-Wolfgang/DateTime-Extensions)
 - Open an issue on [GitHub Issues](https://github.com/Chris-Wolfgang/DateTime-Extensions/issues)
