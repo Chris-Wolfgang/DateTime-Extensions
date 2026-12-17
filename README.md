@@ -198,9 +198,10 @@ rather than asserting something weaker there.
 You do not have to take our word for what is in a published package.
 
 - **Rebuild it yourself.** Every commit is verified to be *reproducible*, not merely deterministic:
-  CI builds it on Windows in two different directories and on Linux, fails if the two Windows builds
-  differ in any assembly, PDB or package entry, and reports the Linux comparison (byte-identity across
-  operating systems is not reachable - the document explains why).
+  CI builds it on Windows in two different directories and on Linux. It fails if the two Windows
+  builds differ in any assembly, PDB or package entry, or if any `.dll` or `.pdb` differs between
+  Linux and Windows; the other package entries (XML docs, `.nuspec`, OPC metadata) are compared
+  across operating systems and reported, because their newlines differ.
   [REPRODUCIBLE-BUILD.md](REPRODUCIBLE-BUILD.md) has the step-by-step
   procedure for checking a released package against its tag, including which differences are
   expected and which are worth reporting. Each release also attaches `SHA256SUMS.txt` (the hash of
