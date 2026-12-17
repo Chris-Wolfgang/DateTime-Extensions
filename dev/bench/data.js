@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797534884714,
+  "lastUpdate": 1797544047017,
   "repoUrl": "https://github.com/Chris-Wolfgang/DateTime-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -3156,6 +3156,126 @@ window.BENCHMARK_DATA = {
             "value": 19.694987058639526,
             "unit": "ns",
             "range": "± 0.8154595374836581"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6f35081f7f185ad4b83a4fd3e130179ddedff889",
+          "message": "chore: correct stale protected-file-guard and Dependabot comments (#754)\n\nNon-protected half of #728 (the workflow half is in the previous commit's\nPR).\n\n- scripts/upgrade.ps1 and scripts/pin-actions.ps1 credited the protected-\n  file guard to pr.yaml (\"Detect .NET Projects\") and said the PR needs the\n  admin bypass. The guard is protected-files.yaml, and a protected-only PR\n  passes it as configuration-only, then needs a maintainer's review.\n- .github/dependabot.yml said 3.x+ runners are incompatible with the net4x\n  slots, so 2.x is the only range Dependabot would pick. Tests.Unit pins\n  3.1.5 on net472-net481, [3.0.2] on net6/7 and 4.0.2 on net8+; the\n  comment now lists the slots and says the ignore protects only the\n  [2.4.5] pin, while the 3.x/4.x references are still bumped.\n\nChecked: both scripts parse with 0 errors; dependabot.yml loads as YAML;\nthe guard on main passes a configuration-only PR with a ::notice:: and\nexits 1 only for a mixed one.\n\nCloses #728\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-17T16:40:20-05:00",
+          "tree_id": "756017a208c034db339c0e9ff4b7dde55d4a2fb3",
+          "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/6f35081f7f185ad4b83a4fd3e130179ddedff889"
+        },
+        "date": 1797544044626,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.TruncateMilliseconds",
+            "value": 0.0009570711602767309,
+            "unit": "ns",
+            "range": "± 0.0008643208509096205"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.TruncateSeconds",
+            "value": 0.000012438744306564331,
+            "unit": "ns",
+            "range": "± 0.000021544537121327524"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfMonth",
+            "value": 0.0005867388099431992,
+            "unit": "ns",
+            "range": "± 0.0008242372631727777"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfMonth",
+            "value": 16.48596179485321,
+            "unit": "ns",
+            "range": "± 0.00758023875309866"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfYear",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfYear",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_Sunday",
+            "value": 0.002421580875913302,
+            "unit": "ns",
+            "range": "± 0.0030634908638894464"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_Sunday",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_Sunday_from_Saturday",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_Sunday_from_Saturday",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_CurrentCulture",
+            "value": 3.1222451825936637,
+            "unit": "ns",
+            "range": "± 0.030817996844120205"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_CurrentCulture",
+            "value": 3.379349241654078,
+            "unit": "ns",
+            "range": "± 0.0057229339069643885"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfQuarter",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfQuarter",
+            "value": 17.927421887715656,
+            "unit": "ns",
+            "range": "± 0.08588070630368597"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfHalf",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfHalf",
+            "value": 16.701387127240498,
+            "unit": "ns",
+            "range": "± 0.034721552248686845"
           }
         ]
       }
