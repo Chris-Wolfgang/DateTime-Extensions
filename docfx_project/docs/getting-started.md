@@ -54,7 +54,7 @@ var endOfWeek = now.EndOfWeek();
 
 ## Next Steps
 
-- Explore the [API Reference](https://chris-wolfgang.github.io/DateTime-Extensions/versions/latest/api/Wolfgang.Extensions.DateTime.html) for detailed documentation
+- Explore the [API Reference](xref:Wolfgang.Extensions.DateTime) for detailed documentation
 - Read the [Introduction](introduction.md) to learn more about Wolfgang.Extensions.DateTime
 - Check out example projects in the [GitHub repository](https://github.com/Chris-Wolfgang/DateTime-Extensions)
 
