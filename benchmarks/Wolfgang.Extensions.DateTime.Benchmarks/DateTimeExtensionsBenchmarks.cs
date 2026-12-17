@@ -11,7 +11,7 @@ namespace Wolfgang.Extensions.DateTime.Benchmarks;
 /// <c>FirstOfYear</c> / <c>EndOfYear</c>, <c>FirstOfQuarter</c> /
 /// <c>EndOfQuarter</c>, <c>FirstOfHalf</c> / <c>EndOfHalf</c>, plus
 /// both overloads of <c>FirstOfWeek</c> and <c>EndOfWeek</c>), plus a
-/// worst-case week series. None of them allocates (DateTime is a struct
+/// second week series measured from a Saturday. None of them allocates (DateTime is a struct
 /// and <c>AllocationTests</c> asserts zero bytes); each should be well
 /// under a microsecond. The MemoryDiagnoser is enabled so any future
 /// refactor that introduces allocation surfaces in the gh-pages benchmark
@@ -20,16 +20,17 @@ namespace Wolfgang.Extensions.DateTime.Benchmarks;
 [MemoryDiagnoser]
 public class DateTimeExtensionsBenchmarks
 {
-    // A representative mid-range UTC value — late enough that the MinValue
-    // boundary checks in FirstOfWeek do not short-circuit, but well clear of
-    // the MaxValue overflow guard so EndOfMonth / EndOfYear take the common
-    // fast path.
+    // A representative mid-range UTC value, well clear of DateTime.MinValue
+    // (where FirstOfWeek clamps) and of the MaxValue overflow guard, so
+    // EndOfMonth / EndOfYear take the common fast path.
     private static readonly System.DateTime Sample =
         new(2026, 5, 26, 13, 45, 30, 123, DateTimeKind.Utc);
 
     // A Saturday: the furthest possible distance back to a Sunday-started
-    // week, so the week methods are measured at their longest path as well
-    // as the typical one above (a Tuesday, two days back).
+    // week. The week methods are constant-time tick arithmetic, so this
+    // series should match the Tuesday one above; it is kept to show that the
+    // cost does not depend on the distance and so the gh-pages chart history
+    // stays continuous.
     private static readonly System.DateTime SaturdaySample =
         new(2026, 5, 30, 13, 45, 30, 123, DateTimeKind.Utc);
 
