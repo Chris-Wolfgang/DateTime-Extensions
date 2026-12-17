@@ -439,6 +439,7 @@ docs/*
 # only so generated output under docs/ stays out of the tree.
 !docs/adr/
 !docs/migrations/
+!docs/review/
 
 
 # DocFX-generated API files (docfx metadata writes them; not tracked)
