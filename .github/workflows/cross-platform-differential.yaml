@@ -192,7 +192,17 @@ jobs:
             echo ""
             echo "See the run's step summary for the per-leg diff against the linux-x64 reference."
           } > issue-body.txt
-          gh issue create \
-            --title "Cross-platform differential divergence ($(date -u +%Y-%m-%d))" \
-            --label bug \
-            --body-file issue-body.txt
+          # One open thread for a divergence, as fuzz.yaml does: a divergence that persists
+          # comments on the open issue each run instead of filing a new dated one. The title
+          # search also matches issues filed with the older dated titles.
+          existing=$(gh issue list --state open --search 'in:title "Cross-platform differential divergence"' \
+                       --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            echo "Commenting on the open divergence issue #$existing rather than filing a duplicate."
+            gh issue comment "$existing" --body-file issue-body.txt
+          else
+            gh issue create \
+              --title "Cross-platform differential divergence" \
+              --label bug \
+              --body-file issue-body.txt
+          fi
