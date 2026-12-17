@@ -363,9 +363,21 @@ jobs:
                    "$GITHUB_RUN_ID" "$score" "${floors:-none}" "$survivors")
           existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "kind:mutation-survives" \
                        --state open --json number --jq '.[0].number' 2>/dev/null || true)
+          if (( count == 0 )); then
+            # Nothing to kill: close the rolling issue instead of leaving an open
+            # "Mutation survivors (0)" behind; the next run with survivors opens a new one.
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --repo "$GITHUB_REPOSITORY" \
+                --comment "No surviving mutants in run $GITHUB_RUN_ID (lowest score ${score} %). Closing." \
+                || echo "::warning::Could not close survivor issue #${existing}."
+            fi
+            exit 0
+          fi
           if [ -n "$existing" ]; then
-            gh issue edit "$existing" --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body" || true
+            gh issue edit "$existing" --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body" \
+              || echo "::warning::Could not update survivor issue #${existing}."
           else
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body" \
-              --label "kind:mutation-survives" || true
+              --label "kind:mutation-survives" \
+              || echo "::warning::Could not file the survivor issue."
           fi
