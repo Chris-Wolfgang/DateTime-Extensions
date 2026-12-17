@@ -85,6 +85,11 @@ jobs:
           done < <(git ls-files 'src/*.csproj' 'src/**/*.csproj' 'tests/*.csproj' 'tests/**/*.csproj')
           if [ -s "$list" ]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
+          elif git ls-files 'tests/*.Tests.Aot.csproj' 'tests/**/*.Tests.Aot.csproj' | grep -q .; then
+            # A *.Tests.Aot project exists but none evaluated to PublishAot=true: the native
+            # suite would silently stop running, so this is a failure, not a pass.
+            echo "::error::A *.Tests.Aot project exists but no project sets PublishAot=true - the native test suite would not run."
+            exit 1
           else
             echo "::notice::No project under src/ or tests/ sets PublishAot=true - nothing to publish; passing."
             echo "found=false" >> "$GITHUB_OUTPUT"
@@ -137,13 +142,29 @@ jobs:
               continue
             fi
             echo "== run $bin =="
-            if "$bin" < /dev/null; then
+            run_log="$RUNNER_TEMP/aot-run-$name.log"
+            if "$bin" < /dev/null 2>&1 | tee "$run_log"; then
               echo "$proj: native binary exited 0 on $RID."
             else
               rc=$?
               echo "::error file=$proj::Native binary exited $rc on $RID"
               failed=1
+              continue
             fi
+            # The xunit.v3 AOT runner exits 0 when it finds no tests (for example after the
+            # linked Tests.Unit sources stop matching), so a test project must also report
+            # at least one executed test, as pr.yaml's stages require.
+            case "$proj" in
+              *.Tests.Aot.csproj)
+                total=$(grep -oE 'Total: [0-9]+' "$run_log" | awk '{ sum += $2 } END { print sum + 0 }')
+                if [ "$total" -lt 1 ]; then
+                  echo "::error file=$proj::The native test binary ran zero tests on $RID - the AOT suite exercised nothing."
+                  failed=1
+                else
+                  echo "$proj: $total test(s) ran natively on $RID."
+                fi
+                ;;
+            esac
           done < "$RUNNER_TEMP/aot-projects.txt"
           exit "$failed"
 
@@ -191,6 +212,11 @@ jobs:
           done < <(git ls-files 'src/*.csproj' 'src/**/*.csproj' 'tests/*.csproj' 'tests/**/*.csproj')
           if [ -s "$list" ]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
+          elif git ls-files 'tests/*.Tests.Aot.csproj' 'tests/**/*.Tests.Aot.csproj' | grep -q .; then
+            # A *.Tests.Aot project exists but none evaluated to PublishAot=true: the native
+            # suite would silently stop running, so this is a failure, not a pass.
+            echo "::error::A *.Tests.Aot project exists but no project sets PublishAot=true - the native test suite would not run."
+            exit 1
           else
             echo "::notice::No project under src/ or tests/ sets PublishAot=true - nothing to publish; passing."
             echo "found=false" >> "$GITHUB_OUTPUT"
@@ -240,12 +266,28 @@ jobs:
               continue
             fi
             echo "== run $bin =="
-            if "$bin" < /dev/null; then
+            run_log="$RUNNER_TEMP/aot-run-$name.log"
+            if "$bin" < /dev/null 2>&1 | tee "$run_log"; then
               echo "$proj: native binary exited 0 on $RID."
             else
               rc=$?
               echo "::error file=$proj::Native binary exited $rc on $RID"
               failed=1
+              continue
             fi
+            # The xunit.v3 AOT runner exits 0 when it finds no tests (for example after the
+            # linked Tests.Unit sources stop matching), so a test project must also report
+            # at least one executed test, as pr.yaml's stages require.
+            case "$proj" in
+              *.Tests.Aot.csproj)
+                total=$(grep -oE 'Total: [0-9]+' "$run_log" | awk '{ sum += $2 } END { print sum + 0 }')
+                if [ "$total" -lt 1 ]; then
+                  echo "::error file=$proj::The native test binary ran zero tests on $RID - the AOT suite exercised nothing."
+                  failed=1
+                else
+                  echo "$proj: $total test(s) ran natively on $RID."
+                fi
+                ;;
+            esac
           done < "$RUNNER_TEMP/aot-projects.txt"
           exit "$failed"
