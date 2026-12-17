@@ -441,8 +441,9 @@ docs/*
 !docs/migrations/
 
 
-# DocFX-generated API YAML files (docfx metadata writes them; not tracked)
+# DocFX-generated API files (docfx metadata writes them; not tracked)
 docfx_project/api/*.yml
+docfx_project/api/.manifest
 
 # DocFX generated files (any depth)
 _site/
