@@ -10,7 +10,7 @@ name: PR Benchmarks
 # beyond x1.5 FAILS the job unless the PR carries the
 # `perf-impact-acknowledged` label. Wall-clock deltas are advisory only -
 # shared-runner timing is too noisy to block on. The full benchmark run stays
-# in benchmarks.yaml (weekly gh-pages chart); this workflow is the per-PR
+# in benchmarks.yaml (gh-pages chart, on every push to main); this workflow is the per-PR
 # forward-looking signal, path-filtered to perf-relevant changes.
 #
 # NOTE: the label snapshot comes from the triggering event - after adding the

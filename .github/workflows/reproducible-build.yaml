@@ -309,14 +309,15 @@ jobs:
           $windowsB = Read-Fingerprint 'windows-b'
           $linux = Read-Fingerprint 'linux'
 
-          # A runner that installed a different 10.0.x patch runs a different Roslyn, so
+          # A runner whose SDK rolled forward to a different 11.0.x (global.json pins 11.0.100
+          # with rollForward latestFeature) runs a different Roslyn, so
           # every hash differs for a reason that has nothing to do with this repository.
           # Say that and skip the pair, instead of printing forty mismatches.
           if ($windowsA -and $windowsB)
           {
               if ($windowsB.Sdk -ne $windowsA.Sdk)
               {
-                  $failures += "SDK skew: windows-a built with $($windowsA.Sdk), windows-b with $($windowsB.Sdk). Hashes not compared - pin the SDK with a global.json."
+                  $failures += "SDK skew: windows-a built with $($windowsA.Sdk), windows-b with $($windowsB.Sdk). Hashes not compared - the runners resolved different SDKs from global.json."
                   $summary += '| windows-a vs windows-b | 0 | SDK skew, not compared | yes |'
               }
               else
@@ -330,7 +331,7 @@ jobs:
           {
               if ($linux.Sdk -ne $windowsA.Sdk)
               {
-                  $failures += "SDK skew: windows-a built with $($windowsA.Sdk), linux with $($linux.Sdk). Hashes not compared - pin the SDK with a global.json."
+                  $failures += "SDK skew: windows-a built with $($windowsA.Sdk), linux with $($linux.Sdk). Hashes not compared - the runners resolved different SDKs from global.json."
                   $summary += '| linux vs windows-a | 0 | SDK skew, not compared | yes |'
               }
               else

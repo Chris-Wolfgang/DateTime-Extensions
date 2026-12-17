@@ -78,7 +78,8 @@ jobs:
           # we combine the .Benchmarks arrays into one synthetic report.
           # nullglob: empty match expands to nothing (instead of the literal
           # pattern), so the explicit "no report found" branch can run before
-          # set -e + pipefail aborts the step.
+          # set -e aborts the step (this step runs under the implicit bash -e,
+          # without pipefail).
           shopt -s nullglob
           reports=(BenchmarkDotNet.Artifacts/results/*-report-full-compressed.json)
           if [ ${#reports[@]} -eq 0 ]; then
