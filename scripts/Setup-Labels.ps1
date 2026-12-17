@@ -105,6 +105,11 @@ $labels = @(
     # pr-benchmarks.yaml — a maintainer accepts an allocation-gate delta by applying this label
     @{ name = "perf-impact-acknowledged"; color = "fbca04"; description = "Allocation-gate delta accepted by a maintainer (pr-benchmarks.yaml escape hatch)" },
 
+    # Scheduled workflows file tracking issues with these; gh issue create fails on a label that
+    # does not exist, and fuzz.yaml does not create its own.
+    @{ name = "kind:fuzz-finding";        color = "d93f0b"; description = "Filed automatically by a scheduled fuzz workflow when a long-run property is refuted" },
+    @{ name = "kind:mutation-survives";   color = "bfd4f2"; description = "A mutant survived - a test gap to close" },
+
     # Maintenance framework — kind labels (neutral steel: the meta is colorless)
     @{ name = "maintenance";              color = "9aa7b3"; description = "Per-repo parent Maintenance issue (living improvement menu)" },
     @{ name = "maintenance-task";         color = "5a6c7d"; description = "A Maintenance sub-issue — actionable improvement work" },
