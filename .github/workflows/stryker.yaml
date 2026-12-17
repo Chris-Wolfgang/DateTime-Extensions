@@ -286,6 +286,12 @@ jobs:
     # it checks out main for the config files and the gh-pages push and otherwise reads
     # the artifact the stryker job produced. It never builds or executes repository code.
     if: always() && needs.stryker.result != 'skipped' && needs.stryker.outputs.runs != '' && github.event_name != 'pull_request'
+    # This job pushes to gh-pages, so it joins the `gh-pages` group every other gh-pages
+    # writer uses (docfx.yaml, benchmarks.yaml, build-all-versions.yaml): a push landing
+    # between a docs deploy's fetch and its push would reject that push. Queue, never cancel.
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
