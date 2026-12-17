@@ -84,10 +84,18 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          # Keep the compare script from the PR side before switching trees.
+          # The gate must not run a script the PR itself can edit (a PR could raise ALLOC_GATE
+          # or make it exit 0 alongside the regression it should catch), so the base commit's
+          # copy is used. The PR's copy is kept only as a fallback for a base that has none.
           cp scripts/compare-benchmarks.py "$RUNNER_TEMP/compare.py"
 
           git checkout --force "$BASE_SHA"
+
+          if [ -f scripts/compare-benchmarks.py ]; then
+            cp scripts/compare-benchmarks.py "$RUNNER_TEMP/compare.py"
+          else
+            echo "::notice::Base commit has no scripts/compare-benchmarks.py - using the PR's copy."
+          fi
 
           if [ ! -f benchmarks/Wolfgang.Extensions.DateTime.Benchmarks/DateTimeExtensionsBenchmarks.cs ]; then
             echo "::notice::Base commit has no DateTimeExtensionsBenchmarks - first delta run has no baseline; skipping comparison."
