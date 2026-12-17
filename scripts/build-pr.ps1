@@ -50,6 +50,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $failed = @()
+# Every assembly name a tests/ project evaluates to (all TFMs). Step 2 fills it and
+# Step 3 uses it to tell test modules from src modules, as pr.yaml does.
+$testAssemblyNames = @()
 
 function Write-Step($message) {
     Write-Host ""
@@ -163,6 +166,24 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                 continue
             }
 
+            # Evaluate the assembly name per TFM through MSBuild, as pr.yaml does. A raw
+            # <AssemblyName> match on the project file misses a name set in
+            # Directory.Build.props, an import or a TFM condition.
+            $asmFailed = $false
+            foreach ($fw in @($tfmRaw -split ';' | Where-Object { $_ })) {
+                $asmOut = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getProperty:AssemblyName 2>$null |
+                    Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+                $asm = ("$asmOut" -replace '^AssemblyName[=:]\s*', '') -replace '\s', ''
+                if ($LASTEXITCODE -ne 0 -or -not $asm) {
+                    Write-Fail "  MSBuild could not evaluate AssemblyName for $($testProj.Name) ($fw)"
+                    $failed += "Tests (AssemblyName: $($testProj.Name))"
+                    $asmFailed = $true
+                    break
+                }
+                $testAssemblyNames += $asm
+            }
+            if ($asmFailed) { break }
+
             $frameworks = @($tfmRaw -split ';' |
                 Where-Object { $_ -match '^net(5\.0|6\.0|7\.0|8\.0|9\.0|10\.0|11\.0|462|47|471|472|48|481|coreapp3\.1)$' })
 
@@ -177,17 +198,28 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
             # Microsoft.NET.Test.Sdk's props, imported per TFM after restore, so
             # check it per framework and fall back to the PackageReference itself
             # (mirrors scripts/tfm-parity.ps1).
+            # A project under tests/ is skipped ONLY on an explicit opt-out,
+            # <IsTestProject>false</IsTestProject>; one with neither Test.Sdk nor the
+            # opt-out fails, as in pr.yaml.
             $isTestProject = $false
+            $optedOut = $false
             foreach ($fw in $frameworks) {
                 $isTest = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getProperty:IsTestProject 2>$null |
                     Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
-                if (("$isTest" -replace '^IsTestProject[=:]\s*', '').Trim() -ieq 'true') { $isTestProject = $true; break }
+                $isTestValue = ("$isTest" -replace '^IsTestProject[=:]\s*', '').Trim()
+                if ($isTestValue -ieq 'true') { $isTestProject = $true; break }
+                if ($isTestValue -ieq 'false') { $optedOut = $true; break }
                 $refs = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getItem:PackageReference 2>$null | Out-String)
                 if ($refs.Trim() -and ((ConvertFrom-Json $refs).Items.PackageReference | Where-Object { $_.Identity -ieq 'Microsoft.NET.Test.Sdk' })) { $isTestProject = $true; break }
             }
-            if (-not $isTestProject) {
-                Write-Host "  Not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) — skipping dotnet test" -ForegroundColor Yellow
+            if ($optedOut) {
+                Write-Host "  Opted out (<IsTestProject>false</IsTestProject>) — skipping dotnet test" -ForegroundColor Yellow
                 continue
+            }
+            if (-not $isTestProject) {
+                Write-Fail "  $($testProj.Name) is under ./tests but is not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) and does not set <IsTestProject>false</IsTestProject>"
+                $failed += "Tests (not a test project: $($testProj.Name))"
+                break
             }
 
             Write-Host "  Frameworks: $($frameworks -join ', ')"
@@ -283,13 +315,9 @@ if (-not $SkipTests -and -not $SkipCoverage -and $failed.Count -eq 0) {
             # Assembly names produced by projects under tests/ — mirrors pr.yaml.
             # Identify test assemblies by LOCATION, never by name: shipped product
             # packages such as Wolfgang.Etl.TestKit contain "Test" and live in src/.
-            $testAssemblies = @()
-            if (Test-Path "tests") {
-                Get-ChildItem -Path "tests" -Recurse -File -Include *.csproj,*.vbproj,*.fsproj | ForEach-Object {
-                    $m = [regex]::Match((Get-Content $_.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
-                    $testAssemblies += $(if ($m.Success) { $m.Groups[1].Value.Trim() } else { $_.BaseName })
-                }
-            }
+            # The names come from Step 2, which evaluated every tests/ project's
+            # AssemblyName per TFM through MSBuild (a raw match misses inherited names).
+            $testAssemblies = @($testAssemblyNames | Sort-Object -Unique)
 
             $failedProjects = @()
             $matched = 0
