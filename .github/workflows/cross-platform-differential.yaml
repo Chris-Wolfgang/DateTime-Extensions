@@ -86,10 +86,29 @@ jobs:
           shopt -s nullglob
           ran=0
           for proj in tests/*/*.csproj; do
-            if ! dotnet msbuild "$proj" -nologo -p:Configuration=Release -p:TargetFramework=net10.0 -getProperty:IsTestProject 2>/dev/null | grep -qi '^true$'; then
-              echo "skip $proj (not a test project)"
-              continue
+            # Skip a project ONLY on an explicit <IsTestProject>false</IsTestProject>, as
+            # pr.yaml does. A failed evaluation, or a project with neither the opt-out nor
+            # IsTestProject=true (Microsoft.NET.Test.Sdk sets it), fails the step instead of
+            # silently dropping a suite from this leg.
+            if ! is_test=$(dotnet msbuild "$proj" -nologo -p:Configuration=Release -p:TargetFramework=net10.0 -getProperty:IsTestProject 2>"$RUNNER_TEMP/msbuild-eval.err"); then
+              echo "::error file=$proj::MSBuild evaluation of IsTestProject failed for $proj"; cat "$RUNNER_TEMP/msbuild-eval.err"; exit 1
             fi
+            is_test=$(printf '%s' "$is_test" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+            case "$is_test" in
+              true) ;;
+              false)
+                echo "skip $proj (opted out: <IsTestProject>false</IsTestProject>)"
+                continue
+                ;;
+              *)
+                # No restore has run yet, so Test.Sdk's props (which set IsTestProject) may
+                # not be imported: fall back to the PackageReference itself, as pr.yaml does.
+                if ! dotnet msbuild "$proj" -nologo -p:Configuration=Release -p:TargetFramework=net10.0 -getItem:PackageReference 2>/dev/null | grep -qi '"Identity": *"Microsoft.NET.Test.Sdk"'; then
+                  echo "::error file=$proj::$proj is under tests/ but is not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) and does not set <IsTestProject>false</IsTestProject>."
+                  exit 1
+                fi
+                ;;
+            esac
             dotnet test "$proj" -c Release --framework net10.0 \
               --logger "trx;LogFilePrefix=results" \
               --results-directory TestResults-diff
