@@ -64,25 +64,30 @@ jobs:
             11.0.x
 
       # Build each src project (not the whole solution — benchmarks/examples may
-      # target older TFMs only, so `-f net10.0` at the solution level would fail).
+      # target older TFMs only, so one `-f` at the solution level would fail) for the
+      # highest netX.0 it targets, as MSBuild evaluates it - not a hard-coded TFM, so
+      # dropping one in a TFM rotation cannot silently skip every project.
       # ContinuousIntegrationBuild=true normalises source paths exactly as a
       # release does, so the PDB embeds the same SourceLink map the shipped
       # package carries.
-      - name: Build src projects (Release, net10.0)
+      - name: Build src projects (Release, highest netX.0)
         if: steps.detect.outputs.found == 'true'
         run: |
+          set -euo pipefail
+          built="$RUNNER_TEMP/sourcelink-built.txt"
+          : > "$built"
           while IFS= read -r proj; do
-            # Skip projects that don't target net10.0 (e.g. a netstandard2.0-only
-            # Roslyn source generator) — `-f net10.0` would fail NETSDK1005 on them,
-            # and they produce no net10.0 PDB for the SourceLink step to verify.
-            # Exact TFM only: net10.0-android / net10.0-windows10.0.x are platform TFMs that
-            # cannot be built with -f net10.0.
-            if ! grep -qE 'net10\.0([;<"]|$)' "$proj"; then
-              echo "== skip $proj (no net10.0 target) =="
+            tfms=$(dotnet msbuild "$proj" -noLogo -getProperty:TargetFrameworks -getProperty:TargetFramework)
+            # Exact netX.0 only: netstandard has no runtime PDB layout of its own here, and
+            # net10.0-android / net10.0-windows10.0.x are platform TFMs that need workloads.
+            tfm=$(printf '%s' "$tfms" | grep -oE '"?net[0-9]+\.[0-9]+[";]' | tr -d '";' | sort -uV | tail -n 1 || true)
+            if [ -z "$tfm" ]; then
+              echo "== skip $proj (no netX.0 target) =="
               continue
             fi
-            echo "== build $proj =="
-            dotnet build "$proj" -c Release -f net10.0 -p:ContinuousIntegrationBuild=true
+            echo "== build $proj ($tfm) =="
+            dotnet build "$proj" -c Release -f "$tfm" -p:ContinuousIntegrationBuild=true
+            printf '%s\t%s\n' "$(dirname "$proj")" "$tfm" >> "$built"
           done < <(git ls-files 'src/**/*.csproj' 'src/*.csproj')
 
       - name: Restore CI tools (sourcelink)
@@ -95,14 +100,25 @@ jobs:
         run: |
           export PATH="$PATH:$HOME/.dotnet/tools"
           shopt -s globstar nullglob
-          pdbs=(src/**/bin/Release/net10.0/*.pdb)
-          if [ ${#pdbs[@]} -eq 0 ]; then
-            # Every src project was skipped above (no exact net10.0 target: template
+          built="$RUNNER_TEMP/sourcelink-built.txt"
+          if [ ! -s "$built" ]; then
+            # Every src project was skipped above (no exact netX.0 target: template
             # packs, netstandard-only libraries, platform-TFM apps). Nothing to verify
             # is not a failure; the build step already proved the projects compile.
-            echo "::notice::No src project targets net10.0 - no PDBs to verify; skipping."
+            echo "::notice::No src project targets a netX.0 framework - no PDBs to verify; skipping."
             exit 0
           fi
+          pdbs=()
+          while IFS=$'\t' read -r dir tfm; do
+            found=("$dir"/bin/Release/"$tfm"/*.pdb)
+            if [ ${#found[@]} -eq 0 ]; then
+              # The project was built for this TFM, so a missing PDB means the output moved
+              # (UseArtifactsOutput, a custom OutputPath) and nothing would be verified.
+              echo "::error::Built $dir for $tfm but found no PDB under $dir/bin/Release/$tfm/ - SourceLink would go unverified."
+              exit 1
+            fi
+            pdbs+=("${found[@]}")
+          done < "$built"
           # The tool fetches every source file from raw.githubusercontent.com, which can
           # answer 429 under load. Only that is retried: a wrong checksum or a missing
           # file is a real SourceLink failure and fails on the first attempt.
