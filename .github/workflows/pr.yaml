@@ -1138,6 +1138,9 @@ jobs:
           # quietly dropping out of it. Only net5.0+ TFMs collect coverage on this stage (below),
           # so this ledger is narrower than the set of projects that ran tests.
           $ranAssemblies = @()
+          # Every assembly name a tests/ project evaluates to (all TFMs). The coverage gate
+          # reads it to tell test modules from src modules.
+          $testAssemblyNames = @()
 
           foreach ($testProj in $testProjects) {
             Write-Host "==========================================" -ForegroundColor Cyan
@@ -1169,23 +1172,49 @@ jobs:
             # Split by semicolon for multi-targeting projects
             $allFrameworks = @($tfmRaw -split ';' | Where-Object { $_ })
 
-            # *.Tests.Integration.* projects do not run on this stage, as on Stage 3 (macOS).
-            # Windows runners cannot run the Linux containers those suites need, so every
-            # integration test would be Skipped and the assembly would report near-0% coverage
-            # against CODECOV_TEST_MINIMUM. Stage 1 (Linux, Docker available) runs them and
-            # gates their coverage. Skipped here, they never enter this stage's ran-assemblies
-            # ledger, so the row check below does not expect them either.
+            # Evaluate the assembly name per TFM through MSBuild, like TargetFrameworks
+            # above. A raw <AssemblyName> match on the project file misses a name set in
+            # Directory.Build.props, an imported file or a TFM condition, and the coverage
+            # gate would then look for the wrong module. Every TFM is evaluated, not only
+            # the ones this stage runs. A failed or empty evaluation fails the step.
+            $asmByFw = @{}
+            foreach ($fw in $allFrameworks) {
+              $asmOut = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getProperty:AssemblyName 2>$null |
+                Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+              if ($LASTEXITCODE -ne 0) { Write-Host "::error file=$($testProj.FullName)::MSBuild evaluation of AssemblyName failed ($fw)"; exit 1 }
+              $asm = ("$asmOut" -replace '^AssemblyName[=:]\s*', '') -replace '\s', ''
+              if (-not $asm) { Write-Host "::error file=$($testProj.FullName)::MSBuild evaluated an empty AssemblyName ($fw)"; exit 1 }
+              $asmByFw[$fw] = $asm
+              $testAssemblyNames += $asm
+            }
+
+            # Projects that set <RequiresLinuxContainers>true</RequiresLinuxContainers> do not
+            # run on this stage, as on Stages 3-5. Windows runners cannot run the Linux
+            # containers those suites need, so every test would be Skipped and the assembly
+            # would report near-0% coverage against CODECOV_TEST_MINIMUM. Stage 1 (Linux,
+            # Docker available) runs them and gates their coverage. Skipped here, they never
+            # enter this stage's ran-assemblies ledger, so the row check below does not expect
+            # them either. The marker decides, not the project name. A failed evaluation fails
+            # the step, and so does any value other than true, false or empty.
             # The skip comes AFTER TFM discovery so a TFM Stage 1 cannot run (its allowlist is
             # net5.0-net11.0 + netcoreapp3.1; e.g. net48 or net8.0-windows) is still reported
             # as running nowhere, instead of vanishing with the project.
-            if ($testProj.Name -like '*.Tests.Integration.*') {
+            $rlcOut = (dotnet msbuild $testProj.FullName -noLogo -getProperty:RequiresLinuxContainers 2>$null |
+              Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+            if ($LASTEXITCODE -ne 0) { Write-Host "::error file=$($testProj.FullName)::MSBuild evaluation of RequiresLinuxContainers failed"; exit 1 }
+            $rlc = ("$rlcOut" -replace '^RequiresLinuxContainers[=:]\s*', '').Trim().ToLowerInvariant()
+            if ($rlc -eq 'true') {
               $notOnStage1 = @($allFrameworks | Where-Object { $_ -notmatch '^(net(5\.0|6\.0|7\.0|8\.0|9\.0|10\.0|11\.0)|netcoreapp3\.1)$' })
               if ($notOnStage1.Count -gt 0) {
-                Write-Host "::warning file=$($testProj.FullName)::TFM(s) not covered by any CI stage: $($notOnStage1 -join ', ') — integration projects run only on Stage 1 (Linux), which does not run these TFMs."
+                Write-Host "::warning file=$($testProj.FullName)::TFM(s) not covered by any CI stage: $($notOnStage1 -join ', ') — RequiresLinuxContainers projects run only on Stage 1 (Linux), which does not run these TFMs."
               }
-              Write-Host "::notice file=$($testProj.FullName)::Integration test project skipped on Stage 2 (Windows cannot run Linux containers); it runs and is coverage-gated in Stage 1."
+              Write-Host "::notice file=$($testProj.FullName)::RequiresLinuxContainers=true: skipped on Stage 2 (Windows cannot run Linux containers); it runs and is coverage-gated in Stage 1."
               Write-Host ""
               continue
+            }
+            if ($rlc -and $rlc -ne 'false') {
+              Write-Host "::error file=$($testProj.FullName)::RequiresLinuxContainers must be true or false, not '$rlc'"
+              exit 1
             }
 
             $frameworks = @($allFrameworks | Where-Object { $_ -match '^net(5\.0|6\.0|7\.0|8\.0|9\.0|10\.0|11\.0|462|47|471|472|48|481|coreapp3\.1)$' })
@@ -1207,19 +1236,29 @@ jobs:
             }
 
             # Only projects that really run tests (see the Linux stage): IsTestProject
-            # per TFM, falling back to the Microsoft.NET.Test.Sdk PackageReference.
+            # per TFM, falling back to the Microsoft.NET.Test.Sdk PackageReference. A
+            # project under tests/ is skipped ONLY on an explicit opt-out,
+            # <IsTestProject>false</IsTestProject>; one with neither Test.Sdk nor the
+            # opt-out fails the step, as on Stages 1 and 3-5.
             $isTestProject = $false
+            $optedOut = $false
             foreach ($fw in $frameworks) {
               $isTest = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getProperty:IsTestProject 2>$null |
                 Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
-              if (("$isTest" -replace '^IsTestProject[=:]\s*', '').Trim() -ieq 'true') { $isTestProject = $true; break }
+              $isTestValue = ("$isTest" -replace '^IsTestProject[=:]\s*', '').Trim()
+              if ($isTestValue -ieq 'true') { $isTestProject = $true; break }
+              if ($isTestValue -ieq 'false') { $optedOut = $true; break }
               $refs = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getItem:PackageReference 2>$null | Out-String)
               if ($refs.Trim() -and ((ConvertFrom-Json $refs).Items.PackageReference | Where-Object { $_.Identity -ieq 'Microsoft.NET.Test.Sdk' })) { $isTestProject = $true; break }
             }
-            if (-not $isTestProject) {
-              Write-Host "⊘ Skipping: not a test project (no IsTestProject / Microsoft.NET.Test.Sdk)" -ForegroundColor Yellow
+            if ($optedOut) {
+              Write-Host "⊘ Skipping: opted out of dotnet test (<IsTestProject>false</IsTestProject> is set explicitly)" -ForegroundColor Yellow
               Write-Host ""
               continue
+            }
+            if (-not $isTestProject) {
+              Write-Host "::error file=$($testProj.FullName)::Not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) and no explicit opt-out — a project under ./tests must either reference Microsoft.NET.Test.Sdk or set <IsTestProject>false</IsTestProject>. Skipping it silently would hide a test project that lost its Test.Sdk reference from the zero-tests guard, so this guard fails the job instead."
+              exit 1
             }
 
             Write-Host "Target frameworks: $($frameworks -join ', ')" -ForegroundColor White
@@ -1230,6 +1269,7 @@ jobs:
             # Stage 1 (Linux) already collects netcoreapp3.1's coverage, and net4x
             # cannot use the XPlat collector on Windows.
             $collectedCoverage = $false
+            $coverageAssemblies = @()
             foreach ($fw in $frameworks) {
               Write-Host "Testing framework: $fw" -ForegroundColor Yellow
 
@@ -1250,6 +1290,7 @@ jobs:
                   --results-directory "./TestResults" `
                   --logger "console;verbosity=normal" 2>&1 | Tee-Object -FilePath $testLog
                 $collectedCoverage = $true
+                $coverageAssemblies += $asmByFw[$fw]
               } else {
                 dotnet test $testProj.FullName `
                   --configuration Release `
@@ -1270,15 +1311,17 @@ jobs:
               }
             }
 
+            # The evaluated name of each TFM that collected coverage (it can differ per TFM).
             if ($collectedCoverage) {
-              $asmMatch = [regex]::Match((Get-Content $testProj.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
-              $ranAssemblies += if ($asmMatch.Success) { $asmMatch.Groups[1].Value.Trim() } else { $testProj.BaseName }
+              $ranAssemblies += $coverageAssemblies
             }
             Write-Host ""
           }
 
           $ranFile = Join-Path $env:RUNNER_TEMP 'stage2-ran-test-assemblies.txt'
           Set-Content -Path $ranFile -Value $ranAssemblies
+          $namesFile = Join-Path $env:RUNNER_TEMP 'stage2-test-assembly-names.txt'
+          Set-Content -Path $namesFile -Value ($testAssemblyNames | Sort-Object -Unique)
           Write-Host "Recorded $($ranAssemblies.Count) test assembly/assemblies with coverage: $($ranAssemblies -join ', ')"
 
       - name: Check for coverage files
@@ -1297,7 +1340,7 @@ jobs:
             exit 1
           } else {
             # Nothing collected coverage on this stage: e.g. every project is a skipped
-            # *.Tests.Integration.* project (repo-template#701), which Stage 1 runs and gates.
+            # RequiresLinuxContainers project (repo-template#701), which Stage 1 runs and gates.
             echo "has-coverage=false" >> $env:GITHUB_OUTPUT
             Write-Host "ℹ️  No coverage-collecting test project ran on this stage - skipping coverage report generation"
           }
@@ -1379,11 +1422,15 @@ jobs:
           # Wolfgang.AuditTrail.TestKit.Xunit contain "Test" and live in src/,
           # and matching on the name would hold product code to the test
           # threshold.
+          # The names come from the test step, which evaluated every tests/ project's
+          # AssemblyName per TFM through MSBuild (a raw match misses inherited names).
           $testAssemblies = @()
           if (Test-Path "tests") {
-            Get-ChildItem -Path "tests" -Recurse -File -Include *.csproj,*.vbproj,*.fsproj | ForEach-Object {
-              $m = [regex]::Match((Get-Content $_.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
-              $testAssemblies += $(if ($m.Success) { $m.Groups[1].Value.Trim() } else { $_.BaseName })
+            $namesFile = Join-Path $env:RUNNER_TEMP 'stage2-test-assembly-names.txt'
+            $testAssemblies = @(Get-Content $namesFile -ErrorAction SilentlyContinue | Where-Object { $_ })
+            if ($testAssemblies.Count -eq 0) {
+              Write-Host "::error::$namesFile is missing or empty: the test step recorded no test assembly names, so this gate cannot tell test modules from src modules."
+              exit 1
             }
           }
           Write-Host "Test assemblies (gated at ${testThreshold}%): $($testAssemblies -join ', ')"
