@@ -190,6 +190,127 @@ public sealed class DocExampleTests
 
 
 
+    [Theory]
+    [InlineData(1, "///<example>")]
+    [InlineData(1, "///  <example>")]
+    [InlineData(2, "///<code>")]
+    [InlineData(4, "///</code>")]
+    [InlineData(5, "///</example>")]
+    public async Task ExtractFromFile_when_a_tag_is_spaced_differently_throws_instead_of_skipping_the_example
+    (
+        int lineNumber,
+        string misspelledLine
+    )
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".cs");
+        var lines = new[] { "/// <example>", "/// <code>", "/// var x = 1;", "/// </code>", "/// </example>" };
+        lines[lineNumber - 1] = misspelledLine;
+
+        try
+        {
+            await File.WriteAllTextAsync(path, string.Join(Environment.NewLine, lines));
+
+            var exception = Assert.Throws<InvalidOperationException>
+            (
+                () => DocExampleSource.ExtractFromFile(path).ToList()
+            );
+
+            Assert.Contains($":{lineNumber}:", exception.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+
+
+    [Fact]
+    public async Task ExtractFromFile_skips_prose_before_the_code_and_keeps_blank_code_lines()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".cs");
+        var source = string.Join
+        (
+            Environment.NewLine,
+            "/// <example>",
+            "/// Prose before the code block is not part of the snippet.",
+            "/// <code>",
+            "/// var x = 1;",
+            "///",
+            "/// </code>",
+            "/// </example>"
+        );
+
+        try
+        {
+            await File.WriteAllTextAsync(path, source);
+
+            var example = Assert.Single(DocExampleSource.ExtractFromFile(path));
+
+            Assert.Equal
+            (
+                "var x = 1;" + Environment.NewLine + Environment.NewLine,
+                example.Code
+            );
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+
+
+    [Fact]
+    public async Task ExtractFromFile_when_the_file_ends_inside_an_example_throws()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".cs");
+        var source = string.Join
+        (
+            Environment.NewLine,
+            "/// <example>",
+            "/// <code>",
+            "/// var x = 1;"
+        );
+
+        try
+        {
+            await File.WriteAllTextAsync(path, source);
+
+            var exception = Assert.Throws<InvalidOperationException>
+            (
+                () => DocExampleSource.ExtractFromFile(path).ToList()
+            );
+
+            Assert.Contains("ends inside an <example>", exception.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+
+
+    [Theory]
+    [InlineData("/// <code>", true)]
+    [InlineData("///<code", true)]
+    [InlineData("/// <codeBlock>", false)]
+    [InlineData("/// plain prose", false)]
+    [InlineData("// <code>", false)]
+    public void HasTag_matches_a_whole_tag_name_on_a_doc_comment_line_however_it_is_spaced
+    (
+        string trimmedLine,
+        bool expected
+    )
+    {
+        ArgumentNullException.ThrowIfNull(trimmedLine);
+
+        Assert.Equal(expected, DocExampleSource.HasTag(trimmedLine, "<code"));
+    }
+
+
+
     [Fact]
     public void Example_compiles_when_code_contains_await_uses_async_task_signature()
     {
