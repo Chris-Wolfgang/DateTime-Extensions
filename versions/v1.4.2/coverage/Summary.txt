@@ -1,0 +1,40 @@
+Summary
+  Generated on: 12/18/2026 - 3:01:01 PM
+  Coverage date: 12/18/2026 - 3:00:55 PM - 12/18/2026 - 3:00:59 PM
+  Parser: MultiReport (3x Cobertura)
+  Assemblies: 4
+  Classes: 12
+  Files: 11
+  Line coverage: 100%
+  Covered lines: 1068
+  Uncovered lines: 0
+  Coverable lines: 1068
+  Total lines: 2842
+  Branch coverage: 69.5% (199 of 286)
+  Covered branches: 199
+  Total branches: 286
+  Method coverage: 100% (129 of 129)
+  Full method coverage: 100% (129 of 129)
+  Covered methods: 129
+  Fully covered methods: 129
+  Total methods: 129
+
+Wolfgang.Extensions.DateTime                                                               100%
+  Wolfgang.Extensions.DateTime.DateTimeExtensions                                          100%
+
+Wolfgang.Extensions.DateTime.Tests.DocExamples                                             100%
+  Wolfgang.Extensions.DateTime.Tests.DocExamples.DocExample                                100%
+  Wolfgang.Extensions.DateTime.Tests.DocExamples.DocExampleCompiler                        100%
+  Wolfgang.Extensions.DateTime.Tests.DocExamples.DocExampleSource                          100%
+  Wolfgang.Extensions.DateTime.Tests.DocExamples.DocExampleTests                           100%
+
+Wolfgang.Extensions.DateTime.Tests.Fuzz                                                    100%
+  Wolfgang.Extensions.DateTime.Tests.Fuzz.DateTimeProperties                               100%
+
+Wolfgang.Extensions.DateTime.Tests.Unit                                                    100%
+  Wolfgang.Extensions.DateTime.Tests.Unit.DateTimeExtensionsTests                          100%
+  Wolfgang.Extensions.DateTime.Tests.Unit.Globalization.CultureInvarianceTests             100%
+  Wolfgang.Extensions.DateTime.Tests.Unit.Globalization.CurrentCultureWeekOverloadTests    100%
+  Wolfgang.Extensions.DateTime.Tests.Unit.KindPreservationTests                            100%
+  Wolfgang.Extensions.DateTime.Tests.Unit.Performance.AllocationTests                      100%
+  Wolfgang.Extensions.DateTime.Tests.Unit.WeekCases                                        100%
