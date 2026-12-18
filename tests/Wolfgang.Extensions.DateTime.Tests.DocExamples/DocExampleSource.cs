@@ -81,6 +81,8 @@ public static class DocExampleSource
     private const string LibraryDirectoryName = "Wolfgang.Extensions.DateTime";
     private const string ExampleOpener = "/// <example>";
     private const string CodeOpener = "/// <code>";
+    private const string CodeCloser = "/// </code>";
+    private const string ExampleCloser = "/// </example>";
 
     /// <summary>
     /// Extracts every &lt;example&gt;&lt;code&gt; block from every .cs file in the
@@ -116,10 +118,12 @@ public static class DocExampleSource
 
 
     /// <summary>
-    /// Counts the <c>/// &lt;example&gt;</c> openers in the same files
+    /// Counts the <c>&lt;example&gt;</c> openers in the same files
     /// <see cref="ExtractAll"/> scans, independently of the code-block
     /// extraction, so a test can assert that every example produced exactly one
-    /// compiled snippet.
+    /// compiled snippet. An opener counts however the line is spaced
+    /// (<c>///&lt;example&gt;</c> included), so a misspelled one cannot drop out of
+    /// both counts at once.
     /// </summary>
     public static int CountExampleOpeners()
     {
@@ -135,7 +139,7 @@ public static class DocExampleSource
                 continue;
             }
 
-            count += File.ReadLines(file).Count(line => line.TrimStart().StartsWith(ExampleOpener, StringComparison.Ordinal));
+            count += File.ReadLines(file).Count(line => HasTag(line.TrimStart(), "<example"));
         }
 
         return count;
@@ -189,13 +193,16 @@ public static class DocExampleSource
 
     /// <summary>
     /// Extracts the <c>&lt;example&gt;&lt;code&gt;</c> blocks of one file. Only the bare,
-    /// one-tag-per-line form is supported; any other spelling of the two opening tags
-    /// throws rather than being skipped, because a skipped example is exactly the silent
-    /// rot this project exists to catch.
+    /// one-tag-per-line form (<c>/// &lt;example&gt;</c>, one space after the slashes) is
+    /// supported; any other spelling of the four tags throws rather than being skipped,
+    /// because a skipped example is exactly the silent rot this project exists to catch.
+    /// A tag is recognised wherever it appears on a <c>///</c> line, so
+    /// <c>///&lt;example&gt;</c> and <c>///  &lt;code&gt;</c> are caught too.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// A line opens <c>&lt;example</c> or <c>&lt;code</c> in a form the extractor does
-    /// not handle (attributes, or another tag on the same line).
+    /// A line holds <c>&lt;example</c>, <c>&lt;code</c>, <c>&lt;/code</c> or
+    /// <c>&lt;/example</c> in a form the extractor does not handle (other spacing,
+    /// attributes, or another tag on the same line), or the file ends inside an example.
     /// </exception>
     internal static IEnumerable<DocExample> ExtractFromFile(string filePath)
     {
@@ -211,7 +218,7 @@ public static class DocExampleSource
 
             if (!inExample)
             {
-                if (trimmed.StartsWith("/// <example", StringComparison.Ordinal))
+                if (HasTag(trimmed, "<example"))
                 {
                     RequireBareTag(trimmed, ExampleOpener, filePath, i + 1);
                     inExample = true;
@@ -222,23 +229,25 @@ public static class DocExampleSource
 
             if (!inCode)
             {
-                if (trimmed.StartsWith("/// <code", StringComparison.Ordinal))
+                if (HasTag(trimmed, "<code"))
                 {
                     RequireBareTag(trimmed, CodeOpener, filePath, i + 1);
                     inCode = true;
                     codeStartLine = i + 2;  // 1-based line number of the line AFTER <code>
                     codeLines.Clear();
                 }
-                else if (trimmed.StartsWith("/// </example>", StringComparison.Ordinal))
+                else if (HasTag(trimmed, "</example"))
                 {
+                    RequireBareTag(trimmed, ExampleCloser, filePath, i + 1);
                     inExample = false;
                 }
 
                 continue;
             }
 
-            if (trimmed.StartsWith("/// </code>", StringComparison.Ordinal))
+            if (HasTag(trimmed, "</code"))
             {
+                RequireBareTag(trimmed, CodeCloser, filePath, i + 1);
                 inCode = false;
                 yield return new DocExample(filePath, codeStartLine, DecodeSnippet(codeLines));
                 continue;
@@ -246,6 +255,39 @@ public static class DocExampleSource
 
             codeLines.Add(StripDocCommentPrefix(trimmed));
         }
+
+        if (inExample)
+        {
+            throw new InvalidOperationException
+            (
+                $"{filePath}: the file ends inside an <example>; its closing tag is missing or misspelled."
+            );
+        }
+    }
+
+
+
+    /// <summary>
+    /// True when <paramref name="trimmedLine"/> is a <c>///</c> line that contains
+    /// <paramref name="tag"/> (for example <c>&lt;code</c>) as a whole tag name, wherever
+    /// it sits on the line and however the line is spaced. <c>&lt;codeBlock</c> does not
+    /// match <c>&lt;code</c>.
+    /// </summary>
+    internal static bool HasTag(string trimmedLine, string tag)
+    {
+        if (!trimmedLine.StartsWith("///", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var at = trimmedLine.IndexOf(tag, StringComparison.Ordinal);
+        if (at < 0)
+        {
+            return false;
+        }
+
+        var end = at + tag.Length;
+        return end == trimmedLine.Length || !char.IsLetterOrDigit(trimmedLine[end]);
     }
 
 
