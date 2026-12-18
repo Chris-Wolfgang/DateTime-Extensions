@@ -10,6 +10,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Unreleased changes are kept as fragments in `changelog/unreleased/` and assembled into a version
 section here by `scripts/changelog.ps1 assemble` at release time.
 
+## [1.4.2] - 2026-12-17
+
+### Documentation
+
+- The docs site's "API Reference" links now stay within the version you are reading instead of jumping to the latest version's API. (#732)
+- The README now says that CI fails when any `.dll` or `.pdb` differs between the Linux and Windows builds, matching REPRODUCIBLE-BUILD.md. (#730)
+- REPRODUCIBLE-BUILD.md now says that `global.json` pins SDK 11.0.100 with `rollForward: latestFeature`, instead of saying the SDK is an unpinned 10.0.x. (#729)
+
+### Internal
+
+- `PackageValidationBaselineVersion` advances to 1.4.1 now that the release is on the NuGet CDN, so the next release validates its API surface against what actually shipped. (#692)
+
 ## [1.4.1] - 2026-12-07
 
 ### Added
