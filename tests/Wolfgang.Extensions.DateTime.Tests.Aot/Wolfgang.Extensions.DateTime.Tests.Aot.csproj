@@ -16,18 +16,10 @@
 		<OutputType>Exe</OutputType>
 		<TargetFramework>net10.0</TargetFramework>
 		<ImplicitUsings>disable</ImplicitUsings>
-		<IsPackable>false</IsPackable>
 		<!-- Not a dotnet-test project: build-pr.ps1 and the pr.yaml test stages run `dotnet test`
 		     only on IsTestProject / Microsoft.NET.Test.Sdk projects. This one is published and
 		     executed by the canonical aot-smoke.yaml. -->
 		<IsTestProject>false</IsTestProject>
-		<!-- Also set by the *.Tests.Aot block in Directory.Build.props. Repeated here because
-		     pull-request CI builds with main's Directory.Build.props; drop the duplicates once
-		     the block has merged. -->
-		<PublishAot>true</PublishAot>
-		<PublishTrimmed>true</PublishTrimmed>
-		<IsAotCompatible>true</IsAotCompatible>
-		<TrimmerSingleWarn>false</TrimmerSingleWarn>
 		<!-- The culture tests use real cultures (CultureInfo.GetCultureInfo), and the parameterless
 		     FirstOfWeek/EndOfWeek read the current culture, so ICU is required: InvariantGlobalization
 		     must stay OFF for this project. -->
