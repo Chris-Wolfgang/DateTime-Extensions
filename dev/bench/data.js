@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797544047017,
+  "lastUpdate": 1797604897252,
   "repoUrl": "https://github.com/Chris-Wolfgang/DateTime-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -3276,6 +3276,126 @@ window.BENCHMARK_DATA = {
             "value": 16.701387127240498,
             "unit": "ns",
             "range": "± 0.034721552248686845"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c5f0a0dab7e6c3f10e3a75a2cd052c38893f9eef",
+          "message": "Release v1.4.2 — docs fixes; first immutable tag-push release (#776)\n\n* release: v1.4.2\n\nPATCH bump from v1.4.1. The only src commit since v1.4.1 is the\npost-release PackageValidationBaselineVersion bump (#692); the public\nAPI is unchanged (PublicAPI.Unshipped.txt is empty). Assembled\nCHANGELOG from 4 fragments: 3 docs, 1 internal. `changelog.ps1 bump`\nderives 1.4.2.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: re-run PR checks so the fragment check sees the no-changelog label\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-18T09:34:51-05:00",
+          "tree_id": "fcdabf3062afc6bb829bb9b4058e6fcef66e1153",
+          "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/c5f0a0dab7e6c3f10e3a75a2cd052c38893f9eef"
+        },
+        "date": 1797604894557,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.TruncateMilliseconds",
+            "value": 0.009505576764543852,
+            "unit": "ns",
+            "range": "± 0.011652909351869026"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.TruncateSeconds",
+            "value": 0.019951221843560536,
+            "unit": "ns",
+            "range": "± 0.017279108184050103"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfMonth",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfMonth",
+            "value": 18.957813302675884,
+            "unit": "ns",
+            "range": "± 0.1608656836688168"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfYear",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfYear",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_Sunday",
+            "value": 0.002316084379951159,
+            "unit": "ns",
+            "range": "± 0.004011575820692068"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_Sunday",
+            "value": 0.0033207498490810394,
+            "unit": "ns",
+            "range": "± 0.004266906902784241"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_Sunday_from_Saturday",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_Sunday_from_Saturday",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfWeek_CurrentCulture",
+            "value": 2.714916981756687,
+            "unit": "ns",
+            "range": "± 0.08572130435438179"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfWeek_CurrentCulture",
+            "value": 3.683442967633406,
+            "unit": "ns",
+            "range": "± 0.0011830848391291254"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfQuarter",
+            "value": 0.007193700720866521,
+            "unit": "ns",
+            "range": "± 0.012459855142985672"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfQuarter",
+            "value": 20.84330888589223,
+            "unit": "ns",
+            "range": "± 0.11182590972324241"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.FirstOfHalf",
+            "value": 0,
+            "unit": "ns",
+            "range": "± 0"
+          },
+          {
+            "name": "Wolfgang.Extensions.DateTime.Benchmarks.DateTimeExtensionsBenchmarks.EndOfHalf",
+            "value": 20.288122018178303,
+            "unit": "ns",
+            "range": "± 0.23891324172343492"
           }
         ]
       }
