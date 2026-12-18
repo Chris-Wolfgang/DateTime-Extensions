@@ -59,6 +59,41 @@ public sealed class CurrentCultureWeekOverloadTests : IDisposable
 
 
 
+    /// <summary>
+    /// Uses the real culture data rather than a clone with a set first day. A trimmed or
+    /// native-AOT binary that lost its globalization data would answer as though every culture
+    /// were invariant (Sunday), so de-DE starting on Monday proves the data is there. Tests.Aot
+    /// runs this as a native binary. Only cultures whose first day NLS and ICU agree on are used,
+    /// because Stage 2 runs .NET Framework on NLS.
+    /// </summary>
+    [Theory]
+    [InlineData("de-DE", 21, 27)]
+    [InlineData("en-US", 20, 26)]
+    public void The_parameterless_week_overloads_read_the_first_day_from_real_culture_data
+    (
+        string cultureName,
+        int expectedFirstDay,
+        int expectedLastDay
+    )
+    {
+        // A Wednesday.
+        var testValue = new DateTime(2026, 9, 23, 12, 0, 0, DateTimeKind.Utc);
+        CultureInfo.CurrentCulture = new CultureInfo(cultureName);
+
+        Assert.Equal
+        (
+            new DateTime(2026, 9, expectedFirstDay, 0, 0, 0, DateTimeKind.Utc),
+            testValue.FirstOfWeek()
+        );
+        Assert.Equal
+        (
+            new DateTime(2026, 9, expectedLastDay, 0, 0, 0, DateTimeKind.Utc).AddDays(1).AddTicks(-1),
+            testValue.EndOfWeek()
+        );
+    }
+
+
+
     public void Dispose()
     {
         CultureInfo.CurrentCulture = _originalCulture;

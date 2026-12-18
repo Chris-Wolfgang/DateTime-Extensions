@@ -154,7 +154,7 @@ Every pull request runs the test suite on five legs, each over the target framew
 | linux-arm64 | `ubuntu-24.04-arm` (Stage 4) | net6.0 and later |
 | windows-arm64 | `windows-11-arm` (Stage 5) | net6.0 and later (.NET Framework runs on Stage 2) |
 
-The native AOT smoke test publishes and runs a native binary on linux-x64 and linux-arm64, for net8.0, net10.0 and net11.0.
+The native AOT smoke test publishes the whole unit test suite (`Tests.Aot`) as a net10.0 native binary and runs it on linux-x64 and linux-arm64.
 
 ---
 
@@ -178,8 +178,8 @@ one. `ar-SA` is on that list because its default calendar is not Gregorian, whic
 way a date library breaks under a culture even when it formats nothing. A method that starts reading
 the culture without being added to the table above fails the suite.
 
-The guarantee also holds in a trimmed or native-AOT publish: the AOT smoke test asserts that `de-DE`
-still starts its week on Monday, so a published binary that lost its culture data fails CI instead of
+The guarantee also holds in a trimmed or native-AOT publish: the AOT smoke test runs the unit suite as a native binary,
+and a test there asserts that `de-DE` still starts its week on Monday, so a published binary that lost its culture data fails CI instead of
 quietly answering as though every culture were invariant.
 
 ### Allocation
