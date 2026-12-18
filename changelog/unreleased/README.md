@@ -19,7 +19,7 @@ Add `IsDryRun` to every loader options record so pipelines can be rehearsed with
   | Kind | Use for | Assembles under |
   |------|---------|-----------------|
   | `breaking` | Any change that breaks source or binary compatibility | Breaking changes |
-  | `feature` | New public surface or behaviour | Added |
+  | `feature` | New public surface or behaviour, including a new target framework | Added |
   | `fix` | Bug fix with no new surface | Fixed |
   | `docs` | User-facing documentation only | Documentation |
   | `internal` | Refactors, CI, tests, dependencies with no user-visible effect | Internal |
@@ -70,3 +70,8 @@ highest-ranked fragment kind present:
 
 Patch releases are lean (fixes only): any new public surface is a minor. Pre-1.0 the minor version is also
 the compatibility line, so a breaking change lands on the same minor bump as a feature.
+
+A new target framework is a `feature`: the package gains a new `lib/<tfm>` asset, so a consumer pinned to
+`x.y.*` must not receive it in a patch. Pin the release with `assemble -Version` only to go higher than the
+derived version, never lower. 1.4.1 is the one exception on record: it added the `net11.0` build as a patch
+and stays as published.
