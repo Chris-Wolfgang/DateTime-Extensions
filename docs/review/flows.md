@@ -22,7 +22,7 @@ A file belongs to the first area whose pattern it matches.
 | I3 | range-edges | Inputs near `DateTime.MinValue` and `DateTime.MaxValue` never throw from arithmetic. `EndOf*` in year 9999 clamps to `MaxValue`; `FirstOfWeek` in the first days of year 1 clamps to `MinValue`, as the XML docs say. |
 | I4 | week-rules | The `DayOfWeek` overloads reject undefined values with `ArgumentOutOfRangeException` (`ThrowIfUndefined`). The parameterless week overloads read `CultureInfo.CurrentCulture` at call time and nothing else is culture-dependent. |
 | I5 | no-allocation | The methods are pure value arithmetic: no heap allocation, no shared state, safe from any thread. |
-| I6 | docs-truthful | Every XML-doc `<example>` compiles and its comment states the real result (checked by `Tests.DocExamples`). README, docfx pages and ADRs describe the current API. |
+| I6 | docs-truthful | Every XML-doc `<example>` compiles (checked by `Tests.DocExamples`, which compiles the examples but never runs them) and its result comment states the real result (checked by hand in review; nothing runs the examples). README, docfx pages and ADRs describe the current API. |
 | I7 | api-stability | Public-surface changes are tracked in `PublicAPI.*.txt`, pass package validation against the baseline version, and keep `AssemblyVersion` pinned to the major (ADR 0001, ADR 0004). |
 | I8 | tfm-parity | Behaviour is identical on every target framework (`net462`, `netstandard2.0`, `net8.0`, `net10.0`, `net11.0`). Trim and AOT flags (`IsTrimmable`, `IsAotCompatible`) are only claimed where they hold, and the AOT smoke test proves them. |
 | I9 | fail-closed | A CI or release gate that cannot evaluate fails instead of passing. Coverage, mutation and benchmark floors read real results. |
