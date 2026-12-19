@@ -9,21 +9,15 @@
     the remaining non-empty lines are a one-sentence user-facing description. See changelog/unreleased/README.md.
 
     check     Fail (exit 1) when files under src/ changed relative to -BaseRef and no fragment was added,
-              unless -Labels contains "no-changelog". Always validates every fragment's format, and that
-              every "## [x.y.z]" heading in CHANGELOG.md has a "[x.y.z]: <url>" link reference.
+              unless -Labels contains "no-changelog". Always validates every fragment's format.
     assemble  Insert a "## [<version>] - <date>" section under "## [Unreleased]" in CHANGELOG.md from the
               fragments, grouped by type, then delete the fragments. -Version defaults to the derived bump.
-              Also adds the "[<version>]: .../compare/v<previous>...v<version>" link reference and points
-              "[Unreleased]:" at "compare/v<version>...HEAD".
     bump      Print the derived next version (from the newest "## [x.y.z]" heading and the fragment types):
               breaking -> major (0.x: minor), feature -> minor, fix/docs/internal -> patch.
 .PARAMETER Command
     check | assemble | bump
 .PARAMETER Version
     assemble only: the version to write. Derived when omitted.
-.PARAMETER Date
-    assemble only: the release date (yyyy-MM-dd) for the section heading. Default today. Pass the day the
-    tag will be pushed when assembling ahead of the release.
 .PARAMETER BaseRef
     check only: the git ref the PR is compared against. Default origin/main. CI passes the PR base SHA.
 .PARAMETER Labels
@@ -46,7 +40,6 @@ param
     [string]$Command,
 
     [string]$Version,
-    [string]$Date,
     [string]$BaseRef = 'origin/main',
     [string]$Labels = '',
     [string]$FragmentDir = 'changelog/unreleased',
@@ -157,68 +150,11 @@ function Get-PrSuffix
 
 
 
-function Get-LinkReferenceErrors
-{
-    # Every "## [x.y.z]" version heading needs a "[x.y.z]: <url>" link reference, or it does not render as a link.
-    param([string[]]$Lines)
-
-    $references = @{}
-    foreach ($line in $Lines)
-    {
-        if ($line -match '^\[([^\]]+)\]:\s*\S') { $references[$Matches[1]] = $true }
-    }
-    $errors = @()
-    foreach ($line in $Lines)
-    {
-        if ($line -match '^## \[(\d+\.\d+\.\d+[^\]]*)\]' -and -not $references.ContainsKey($Matches[1]))
-        {
-            $errors += "heading '## [$($Matches[1])]' has no '[$($Matches[1])]: <url>' link reference"
-        }
-    }
-    return $errors
-}
-
-
-
-function Update-LinkReferences
-{
-    # Point "[Unreleased]:" at v<Version>...HEAD and add "[<Version>]: .../compare/<previous tag>...v<Version>"
-    # directly below it. Returns $false (and changes nothing) when there is no "[Unreleased]: .../compare/<tag>...HEAD".
-    param([System.Collections.Generic.List[string]]$Lines, [string]$NewVersion)
-
-    for ($i = 0; $i -lt $Lines.Count; $i++)
-    {
-        if ($Lines[$i] -match '^\[Unreleased\]:\s*(\S+)/compare/(\S+)\.\.\.HEAD\s*$')
-        {
-            $repoUrl = $Matches[1]
-            $previousTag = $Matches[2]
-            $Lines[$i] = "[Unreleased]: $repoUrl/compare/v$NewVersion...HEAD"
-            $exists = @($Lines | Where-Object { $_ -match "^\[$([regex]::Escape($NewVersion))\]:" }).Count -gt 0
-            if (-not $exists -and $previousTag -ne "v$NewVersion")
-            {
-                $Lines.Insert($i + 1, "[$NewVersion]: $repoUrl/compare/$previousTag...v$NewVersion")
-            }
-            return $true
-        }
-    }
-    return $false
-}
-
-
-
 function Invoke-Check
 {
     $fragments = @(Get-Fragments)
     $bad = @($fragments | Where-Object { $_.Errors.Count -gt 0 })
     foreach ($b in $bad) { Write-Host "::error file=$($b.RelPath)::$($b.Name): $($b.Errors -join '; ')" }
-    if (Test-Path $ChangelogPath)
-    {
-        foreach ($e in @(Get-LinkReferenceErrors ([string[]](Get-Content $ChangelogPath))))
-        {
-            Write-Host "::error file=$ChangelogPath::$e"
-            $bad += $e
-        }
-    }
 
     & git rev-parse --verify --quiet "$BaseRef^{commit}" *> $null
     if ($LASTEXITCODE -ne 0) { throw "base ref '$BaseRef' not found; fetch it first (git fetch origin main)" }
@@ -272,11 +208,9 @@ function Invoke-Assemble
     $current = Get-CurrentVersion
     if (-not $Version) { $Version = Get-DerivedVersion $current $fragments }
     if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "version '$Version' is not x.y.z" }
-    if (-not $Date) { $Date = Get-Date -Format 'yyyy-MM-dd' }
-    if ($Date -notmatch '^\d{4}-\d{2}-\d{2}$') { throw "date '$Date' is not yyyy-MM-dd" }
 
     $sb = [System.Text.StringBuilder]::new()
-    [void]$sb.AppendLine("## [$Version] - $Date")
+    [void]$sb.AppendLine("## [$Version] - $(Get-Date -Format 'yyyy-MM-dd')")
     foreach ($kind in $kinds.Keys)
     {
         $group = @($fragments | Where-Object { $_.Type -eq $kind })
@@ -297,10 +231,6 @@ function Invoke-Assemble
 
     $block = @($section -split "`n") + @('')
     $lines.InsertRange($insertAt, [string[]]$block)
-    if (-not (Update-LinkReferences $lines $Version))
-    {
-        Write-Warning "no '[Unreleased]: <url>/compare/<tag>...HEAD' line in $ChangelogPath; add the [$Version] link reference by hand"
-    }
     Set-Content -Path $ChangelogPath -Value ($lines -join "`n") -NoNewline
     Add-Content -Path $ChangelogPath -Value ''
 
