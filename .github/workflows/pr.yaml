@@ -741,7 +741,7 @@ jobs:
             done < <(printf '%s\n' "$tfm_raw" | tr ';' '\n')
 
             if [ -z "$frameworks" ]; then
-              echo "⊘ Skipping: No compatible .NET 5.0-10.0 target frameworks found"
+              echo "⊘ Skipping: No compatible .NET 5.0-11.0 or .NET Core 3.1 target frameworks found"
               echo ""
               continue
             fi
@@ -756,7 +756,8 @@ jobs:
             # A project with neither Test.Sdk nor the opt-out FAILS the step: a test
             # project that lost its Microsoft.NET.Test.Sdk reference used to drop out
             # of the gate silently, before the zero-tests guard could see it.
-            # Mirrors scripts/build-pr.ps1 and scripts/tfm-parity.ps1 (which still skip).
+            # Mirrors scripts/build-pr.ps1, which also fails such a project;
+            # scripts/tfm-parity.ps1 still only skips it.
             is_test_project=false
             opted_out=false
             while IFS= read -r fw; do
@@ -1230,7 +1231,7 @@ jobs:
             }
 
             if ($frameworks.Count -eq 0) {
-              Write-Host "⊘ Skipping: No compatible .NET 5.0-10.0 or Framework 4.6.2-4.8.1 target frameworks found" -ForegroundColor Yellow
+              Write-Host "⊘ Skipping: No compatible .NET 5.0-11.0, .NET Core 3.1 or Framework 4.6.2-4.8.1 target frameworks found" -ForegroundColor Yellow
               Write-Host ""
               continue
             }
@@ -1613,7 +1614,7 @@ jobs:
           echo ""
           echo "Building projects..."
           # Build each project, handling multi-targeting projects
-          # For multi-targeting projects, build only macOS ARM64-compatible frameworks (net6.0-10.0)
+          # For multi-targeting projects, build only macOS ARM64-compatible frameworks (net6.0-11.0)
           for proj in "${projects[@]}"; do
             echo "Building: $proj"
 
@@ -1785,7 +1786,7 @@ jobs:
             done < <(printf '%s\n' "$tfm_raw" | tr ';' '\n')
 
             if [ -z "$frameworks" ]; then
-              echo "⊘ Skipping: No compatible .NET 6.0-10.0 target frameworks found (ARM64 required)"
+              echo "⊘ Skipping: No compatible .NET 6.0-11.0 target frameworks found (ARM64 required)"
               echo ""
               continue
             fi
@@ -1800,7 +1801,8 @@ jobs:
             # A project with neither Test.Sdk nor the opt-out FAILS the step: a test
             # project that lost its Microsoft.NET.Test.Sdk reference used to drop out
             # of the gate silently, before the zero-tests guard could see it.
-            # Mirrors scripts/build-pr.ps1 and scripts/tfm-parity.ps1 (which still skip).
+            # Mirrors scripts/build-pr.ps1, which also fails such a project;
+            # scripts/tfm-parity.ps1 still only skips it.
             is_test_project=false
             opted_out=false
             while IFS= read -r fw; do
@@ -2152,7 +2154,7 @@ jobs:
           echo ""
           echo "Building projects..."
           # Build each project, handling multi-targeting projects
-          # For multi-targeting projects, build only linux-arm64 frameworks (net6.0-10.0)
+          # For multi-targeting projects, build only linux-arm64 frameworks (net6.0-11.0)
           for proj in "${projects[@]}"; do
             echo "Building: $proj"
             
@@ -2332,7 +2334,7 @@ jobs:
             done < <(printf '%s\n' "$tfm_raw" | tr ';' '\n')
             
             if [ -z "$frameworks" ]; then
-              echo "⊘ Skipping: No compatible .NET 6.0-10.0 target frameworks found (ARM64 required)"
+              echo "⊘ Skipping: No compatible .NET 6.0-11.0 target frameworks found (ARM64 required)"
               echo ""
               continue
             fi
@@ -2347,7 +2349,8 @@ jobs:
             # A project with neither Test.Sdk nor the opt-out FAILS the step: a test
             # project that lost its Microsoft.NET.Test.Sdk reference used to drop out
             # of the gate silently, before the zero-tests guard could see it.
-            # Mirrors scripts/build-pr.ps1 and scripts/tfm-parity.ps1 (which still skip).
+            # Mirrors scripts/build-pr.ps1, which also fails such a project;
+            # scripts/tfm-parity.ps1 still only skips it.
             is_test_project=false
             opted_out=false
             while IFS= read -r fw; do
@@ -2507,7 +2510,7 @@ jobs:
           echo ""
           echo "Building projects..."
           # Build each project, handling multi-targeting projects
-          # For multi-targeting projects, build only windows-arm64 frameworks (net6.0-10.0)
+          # For multi-targeting projects, build only windows-arm64 frameworks (net6.0-11.0)
           for proj in "${projects[@]}"; do
             echo "Building: $proj"
             
@@ -2687,7 +2690,7 @@ jobs:
             done < <(printf '%s\n' "$tfm_raw" | tr ';' '\n')
             
             if [ -z "$frameworks" ]; then
-              echo "⊘ Skipping: No compatible .NET 6.0-10.0 target frameworks found (ARM64 required)"
+              echo "⊘ Skipping: No compatible .NET 6.0-11.0 target frameworks found (ARM64 required)"
               echo ""
               continue
             fi
@@ -2702,7 +2705,8 @@ jobs:
             # A project with neither Test.Sdk nor the opt-out FAILS the step: a test
             # project that lost its Microsoft.NET.Test.Sdk reference used to drop out
             # of the gate silently, before the zero-tests guard could see it.
-            # Mirrors scripts/build-pr.ps1 and scripts/tfm-parity.ps1 (which still skip).
+            # Mirrors scripts/build-pr.ps1, which also fails such a project;
+            # scripts/tfm-parity.ps1 still only skips it.
             is_test_project=false
             opted_out=false
             while IFS= read -r fw; do
