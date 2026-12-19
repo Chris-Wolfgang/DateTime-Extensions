@@ -78,7 +78,9 @@ public sealed class CurrentCultureWeekOverloadTests : IDisposable
     {
         // A Wednesday.
         var testValue = new DateTime(2026, 9, 23, 12, 0, 0, DateTimeKind.Utc);
-        CultureInfo.CurrentCulture = new CultureInfo(cultureName);
+        // GetCultureInfo ignores Windows user overrides (Control Panel "First day of week"),
+        // so the expected days hold on every machine, not only on default settings.
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
 
         Assert.Equal
         (
