@@ -1243,7 +1243,7 @@ jobs:
           prerelease_flag=()
           case "$TAG_NAME" in *-*) prerelease_flag=(--prerelease) ;; esac
 
-          if gh release view "$TAG_NAME" --json databaseId,isDraft,body > release.json; then
+          if gh release view "$TAG_NAME" --json databaseId,isDraft,isPrerelease,body > release.json; then
             if [ "$(jq -r '.isDraft' release.json)" != "true" ]; then
               echo "::error::Release '$TAG_NAME' is already published, so its assets can no longer be changed."
               echo "::error::Create the release as a DRAFT (or let this workflow create it on tag push) - see repo-template issue #340."
@@ -1251,6 +1251,13 @@ jobs:
             fi
             echo "Reusing the draft release for $TAG_NAME; uploading ${#files[@]} asset(s)"
             gh release upload "$TAG_NAME" "${files[@]}" --clobber
+
+            # The tag decides prerelease in both flows: a UI draft saved without
+            # "Set as a pre-release" must not publish a "-" tag as a normal, latest release.
+            if [ ${#prerelease_flag[@]} -gt 0 ] && [ "$(jq -r '.isPrerelease' release.json)" != "true" ]; then
+              echo "Tag $TAG_NAME is a prerelease tag; marking the reused draft as a prerelease"
+              gh release edit "$TAG_NAME" --prerelease
+            fi
 
             # Keep the maintainer's curated notes and append the generated ones after
             # them (softprops `append_body` semantics). The generated notes always end
