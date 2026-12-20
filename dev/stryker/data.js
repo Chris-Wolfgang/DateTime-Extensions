@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797142172815,
+  "lastUpdate": 1797746893580,
   "repoUrl": "https://github.com/Chris-Wolfgang/DateTime-Extensions",
   "entries": {
     "Mutation score": [
@@ -291,6 +291,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/6fad7887ce466ed52b5becb4cfe2402b440692d4"
         },
         "date": 1797142170320,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Extensions.DateTime.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "38b4bf29a7f93216f061259c5cded4aad2bd31b2",
+          "message": "docs(fuzz): drop the stale slice count from the Tests.Fuzz csproj comment (#787)\n\nTests.Unit targets fourteen frameworks since net11.0 was added, not\nthirteen. Say \"every slice\" so the comment does not drift again.\n\nCloses #782\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-19T16:36:38Z",
+          "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/38b4bf29a7f93216f061259c5cded4aad2bd31b2"
+        },
+        "date": 1797746890260,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
