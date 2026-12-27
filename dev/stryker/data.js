@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797746893580,
+  "lastUpdate": 1798351692490,
   "repoUrl": "https://github.com/Chris-Wolfgang/DateTime-Extensions",
   "entries": {
     "Mutation score": [
@@ -318,6 +318,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/38b4bf29a7f93216f061259c5cded4aad2bd31b2"
         },
         "date": 1797746890260,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Extensions.DateTime.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]",
+            "email": "49699333+dependabot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "a1be565a72f5e97c517524b12e255e78290bd5a9",
+          "message": "Bump the dotnet-dependencies group with 1 update (#791)\n\nBumps Meziantou.Analyzer from 3.0.357 to 3.0.359\n\n---\nupdated-dependencies:\n- dependency-name: Meziantou.Analyzer\n  dependency-version: 3.0.359\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: dotnet-dependencies\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-21T17:49:20Z",
+          "url": "https://github.com/Chris-Wolfgang/DateTime-Extensions/commit/a1be565a72f5e97c517524b12e255e78290bd5a9"
+        },
+        "date": 1798351689252,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
